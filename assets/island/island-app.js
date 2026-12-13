@@ -150,7 +150,10 @@ class BwyLearningIslandApp {
       btnCopyPitch: document.getElementById('btn-copy-pitch'),
       detailSpecialSection: document.getElementById('detail-special-section'),
       detailSkills: document.getElementById('detail-skills'),
+      detailWhyTitle: document.getElementById('detail-why-title'),
       detailWhy: document.getElementById('detail-why'),
+      detailTimelineWrap: document.getElementById('detail-timeline-wrap'),
+      detailTimeline: document.getElementById('detail-timeline'),
       detailHighlights: document.getElementById('detail-highlights'),
       detailCourses: document.getElementById('detail-courses'),
       btnOpenGlobalClubs: document.getElementById('btn-open-global-clubs'),
@@ -406,7 +409,34 @@ class BwyLearningIslandApp {
     });
 
     // 為什麼我們學這個 + 亮點清單
-    this.dom.detailWhy.textContent = target.whyWeLearn || '';
+    if (this.dom.detailWhyTitle) {
+      this.dom.detailWhyTitle.textContent = target.whyTitle || '為什麼我們一起學這個？';
+    }
+    this.dom.detailWhy.textContent = '';
+    String(target.whyWeLearn || '')
+      .split(/\n{2,}/)
+      .map((para) => para.trim())
+      .filter(Boolean)
+      .forEach((para) => {
+        const p = document.createElement('p');
+        p.className = 'detail-paragraph';
+        p.textContent = para;
+        this.dom.detailWhy.appendChild(p);
+      });
+    if (this.dom.detailTimelineWrap && this.dom.detailTimeline) {
+      this.dom.detailTimeline.textContent = '';
+      const timelineItems = Array.isArray(target.timeline) ? target.timeline : [];
+      if (timelineItems.length > 0) {
+        timelineItems.forEach((entry) => {
+          const li = document.createElement('li');
+          li.textContent = entry;
+          this.dom.detailTimeline.appendChild(li);
+        });
+        this.dom.detailTimelineWrap.hidden = false;
+      } else {
+        this.dom.detailTimelineWrap.hidden = true;
+      }
+    }
     this.dom.detailHighlights.textContent = '';
     (target.highlights || []).forEach((hl) => {
       const li = document.createElement('li');
@@ -546,8 +576,8 @@ class BwyLearningIslandApp {
       sec.hidden = false;
 
       const h3 = document.createElement('h3');
-      h3.className = 'section-subtitle';
-      h3.textContent = '🏝️ 雙島連動：《2026 清大福青社蔬食地圖：天空之城浮島》';
+      h3.className = 'section-subtitle sky-portal-heading';
+      h3.textContent = '🏝️ 雙島連動：《2026 清大福青社蔬食地圖》';
       sec.appendChild(h3);
 
       const portalBtns = document.createElement('div');

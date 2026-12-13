@@ -776,6 +776,7 @@ html[data-theme="night"] .pitch-heading {
   margin: 0 0 8px;
   font-size: 0.88rem;
   font-weight: 800;
+  text-wrap: balance;
 }
 
 .skills-chip-grid {
@@ -796,8 +797,81 @@ html[data-theme="night"] .pitch-heading {
 .detail-paragraph {
   margin: 0 0 8px;
   font-size: 0.85rem;
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--text-secondary);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.detail-why-body .detail-paragraph:last-child {
+  margin-bottom: 10px;
+}
+
+.detail-timeline-wrap[hidden] {
+  display: none;
+}
+
+.detail-timeline-wrap {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-chip);
+  border: 1px solid var(--border-warm);
+}
+
+.detail-sub-heading {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #a6381e;
+}
+
+html[data-theme="night"] .detail-sub-heading {
+  color: var(--accent-gold);
+}
+
+.story-timeline-list {
+  margin: 0;
+  padding: 0 0 0 14px;
+  list-style: none;
+  border-left: 2px solid var(--accent-coral);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+html[data-theme="night"] .story-timeline-list {
+  border-left-color: var(--accent-gold);
+}
+
+.story-timeline-list li {
+  position: relative;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+}
+
+.story-timeline-list li::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  top: 0.48em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-coral);
+  border: 2px solid var(--surface-card-strong);
+}
+
+html[data-theme="night"] .story-timeline-list li::before {
+  background: var(--accent-gold);
+}
+
+@media (forced-colors: active) {
+  .detail-timeline-wrap {
+    border: 1px solid CanvasText;
+  }
 }
 
 .highlights-list {
@@ -965,6 +1039,11 @@ html[data-theme="night"] .pitch-heading {
 .global-quotes-box li {
   margin-bottom: 5px;
   font-size: 0.8rem;
+}
+
+.sky-portal-heading {
+  white-space: nowrap;
+  font-size: clamp(0.74rem, 0.65rem + 0.45vw, 0.88rem);
 }
 
 .sky-portal-btn-group {
@@ -1287,9 +1366,11 @@ html[data-theme="night"] .vision-card h4 {
   .directory-item-btn,
   .quiz-opt-btn,
   .zone-label-pin,
-  .search-input {
-    min-height: 44px;
-    min-width: 44px;
+  .search-input,
+  .course-album-link,
+  .theme-filter-btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
   }
 }
 
