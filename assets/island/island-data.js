@@ -120,7 +120,7 @@ const BWY_CENTRAL_HUB = {
       date: '09/10 (四)',
       title: '社團博覽會《初相遇》我們在 D5 等你',
       place: '清大桌球館前攤位 D5',
-      summary: '穿梭喧鬧社博，體驗蔬食互動小遊戲與感恩卡片驛站，開啟大學新生活。',
+      summary: '穿梭喧鬧社博，體驗蔬食互動小遊戲、聊聊夏天的故事，讓學長姐的溫暖陪伴陪你開啟大學新生活。',
       albumUrl: 'https://photos.app.goo.gl/RyqcGxNyvkq5R3PN9'
     },
     {
@@ -133,11 +133,18 @@ const BWY_CENTRAL_HUB = {
     },
     {
       semester: '113-2',
+      date: '02/26 (三)',
+      title: '一起做社團評鑑｜知往鑑來 一起做總結',
+      place: '清大蒙民偉樓 207',
+      summary: '社團評鑑就像寄出一張張明信片，承載夥伴們曾有過的回憶與榮光，一起知往鑑來做總結。',
+      albumUrl: 'https://photos.app.goo.gl/TZhR8HbVv9At81FM9'
+    },
+    {
+      semester: '113-2',
       date: '02/23 (日)',
       title: '福青社團幹訓：逗陣學起來',
       place: '清大蒙民偉樓 101',
-      summary: '代人著想、觀功念恩養成訓練，掌握撰寫企劃書的黃金法則與跨校交流。',
-      albumUrl: 'https://photos.app.goo.gl/TZhR8HbVv9At81FM9'
+      summary: '代人著想、觀功念恩養成訓練，掌握撰寫企劃書的黃金法則與跨校交流。'
     }
   ]
 };
@@ -181,6 +188,38 @@ const BWY_ZONES = [
     ],
     courses: [
       {
+        semester: '115-1',
+        date: '11/25 (三)',
+        title: '《吃「蔬」地球的微笑》蔬食月總結',
+        place: '清大風雲樓 3 樓國際學生活動中心',
+        summary: '一起回顧蔬食月的美好時光，透過趣味遊戲、胡椒餅與抽獎互動，感受蔬食與環境之間的連結。',
+        albumUrl: 'https://photos.app.goo.gl/BuBPSZ7tpVhhae9p7'
+      },
+      {
+        semester: '115-1',
+        date: '11/18 (三)',
+        title: '《一口愛地球｜蔬食營養 × 低碳料理小實驗》',
+        place: '清大風雲樓 3 樓',
+        summary: '透過營養講座認識低加工食品與均衡蔬食，並親手製作韓式蔬食拌飯，從日常飲食實踐健康與低碳生活。',
+        albumUrl: 'https://photos.app.goo.gl/4ajWJhhuRRkuMvk3A'
+      },
+      {
+        semester: '115-1',
+        date: '11/11 (三)',
+        title: '清大校慶運動會蔬食擺攤',
+        place: '清大校慶運動會攤位',
+        summary: '清大運動會當天舉辦蔬食月擺攤活動，夥伴一早於社窩集合準備並接力支援攤位，邀師生一同認識蔬食。',
+        albumUrl: 'https://photos.app.goo.gl/8Af4xXy2VYBZazCbA'
+      },
+      {
+        semester: '115-1',
+        date: '11/01–11/07',
+        title: '《菜不是配角》蔬食月靜態展',
+        place: '清大旺宏館穿堂',
+        summary: '於清大旺宏館穿堂舉辦蔬食靜態展，由夥伴共同佈展與顧攤，向經過的同學介紹展覽與社團日常。',
+        albumUrl: 'https://photos.app.goo.gl/DhMM8VMUyQpxbKXQ7'
+      },
+      {
         semester: '114-2',
         date: '05/27 (三)',
         title: '夏日優格杯 DIY × 無痕生活實驗室',
@@ -199,8 +238,8 @@ const BWY_ZONES = [
       {
         semester: '114-1',
         date: '11/19 (三)',
-        title: '【特蔬任務】蔬動全場 & 運動會擺攤',
-        place: '清大蒙民偉樓 101 / 校慶攤位',
+        title: '【特蔬任務】蔬動全場',
+        place: '清大蒙民偉樓 101',
         summary: '週三傍晚下課後不趕路，品嚐剛出鍋的溫熱蔬食料理，體驗咀嚼的香與朋友的笑。',
         albumUrl: 'https://photos.app.goo.gl/5kj6tb1EdZxzrFn59'
       },
@@ -285,6 +324,14 @@ const BWY_ZONES = [
         place: '清大蒙民偉樓 4 樓',
         summary: '穿越暑假與營隊，在開學前夕用豐盛美食與破冰遊戲重逢相聚。',
         albumUrl: 'https://photos.app.goo.gl/6i66eDQaHvRKqJUf8'
+      },
+      {
+        semester: '113-1',
+        date: '09/01 (日)',
+        title: '「心靈種子」歡迎新芽｜期初關懷－大專營保溫活動',
+        place: '清大蒙民偉樓 4 樓',
+        summary: '113-1 學期開學前夕舉辦之清大大專營保溫暨大一大二聯誼活動，迎接新生並延續營隊情誼。',
+        albumUrl: 'https://photos.app.goo.gl/XEDL64RXvCThVV8J8'
       }
     ]
   },
@@ -325,7 +372,7 @@ const BWY_ZONES = [
         date: '10/14 (三)',
         title: '《森活元素》美味與環保一次擁有',
         place: '清大風雲樓 3 樓國際學生活動中心',
-        summary: '探索餐桌選擇與環境保護之間的連結，在輕鬆遊戲中培養不塑生活習慣。',
+        summary: '從餐桌美味到生活環保小選擇，一起探索蔬食的魅力，發現美味與環境之間的小小連結。',
         albumUrl: 'https://photos.app.goo.gl/untsEW5eDKiqKwCs9'
       },
       {
@@ -341,8 +388,15 @@ const BWY_ZONES = [
         date: '09/20 (六)',
         title: '《手護海洋，淨一份心》南寮漁港跨校淨灘',
         place: '蒙民偉樓 102 集合 → 南寮漁港觀音亭南岸沙灘',
-        summary: '結合海洋護生理念介紹與實地沙灘淨灘行動，號召清大師生彎腰守護新竹海岸線。',
-        albumUrl: 'https://photos.app.goo.gl/UFpzmQWb22VkTgNs5'
+        summary: '結合海洋護生理念介紹與實地沙灘淨灘行動，號召清大師生彎腰守護新竹海岸線。'
+      },
+      {
+        semester: '113-2',
+        date: '03/22 (六)',
+        title: '《手護海洋，淨一份心》春季淨灘行動',
+        place: '新竹海岸線（福青跨校淨灘）',
+        summary: '113-2 學期 2025 年 3 月 22 日《手護海洋，淨一份心》淨灘行動紀錄。',
+        albumUrl: 'https://photos.app.goo.gl/SrYG47kLf1gCEwEo9'
       }
     ]
   },
@@ -436,8 +490,19 @@ const BWY_ZONES = [
       '正念飲食與呼吸減壓技巧',
       '自我慈悲（在雨天為自己撐傘）'
     ],
+    whyTitle: '情緒像天氣，先看懂，再決定怎麼出門',
     whyWeLearn:
-      '面對生活中的情緒風暴，單靠「忍住」往往會內傷。福青社教學組設計了一系列零說教的體驗課：從品嚐《情緒辨辨丸》與《冰火舒舒菓》認識情緒模式，到《情緒氣象觀測站》學習在低潮雨天為自己撐起一把傘，並進一步成為溫暖別人的太陽。',
+      '考試週熬夜、報告被退回、跟室友吵架、滑手機滑到凌晨卻更空虛。大學生活裡，情緒常常說來就來，我們卻很少學過怎麼跟它相處。\n\n福青社的情緒課程，參考 SEE Learning（社會、情緒與倫理學習）的練習方法。這套課程由美國艾默里大學的冥想科學與慈悲倫理中心發展，2019 年正式發布，在社會情緒學習（SEL）的基礎上加入倫理與系統思維：不只問「我感覺如何」，也練習問「我的選擇會如何影響他人與環境」。台灣由利仁教育基金會自 2020 年起推動，課程不屬於任何宗教，任何人都可以參加。\n\n練習從很小的地方開始。壓力大的時候，先找到一個讓自己穩下來的人、地方或小習慣；情緒升起時，先看見自己的想法和感受，再決定怎麼回應；對自己說話，像對好朋友說話一樣，而不是一味自責。先照顧好自己，再慢慢練習理解他人、好好溝通。這些練習不會讓壓力消失，但能讓你在情緒來的時候，多一個選擇，而不是被它推著走。\n\n每學期我們會安排主題社課與體驗活動，不用有任何基礎，帶著好奇心來就好。',
+    whyDirectionsTitle: '三個練習方向',
+    whyDirections: [
+      '先照顧自己：專注與自我覺察、自我慈悲、身心調理',
+      '再理解他人：人際覺知、關愛他人、關係與溝通技巧',
+      '考慮共同生活的環境：相互依存覺知、共同人性、社區與全球參與'
+    ],
+    whyLink: {
+      label: '認識 SEE Learning - 利仁教育基金會',
+      url: 'https://www.lizenfdt.org/page_list.php?cid=39&page=1'
+    },
     referenceSources: [],
     highlights: [
       '《從心啟程：忍者食堂》系列：#1 情緒辨辨丸（辨識慣性情緒）、#2 冰火舒舒菓（動態調節情緒）',
@@ -445,6 +510,14 @@ const BWY_ZONES = [
       '《情緒觀察站》與《正念幸福 Get》：身體暫停鍵練習、正念呼吸與幸福入場券 DIY'
     ],
     courses: [
+      {
+        semester: '115-1',
+        date: '12/09 (三)',
+        title: '《情緒觀察站｜分享我的觀察地圖》',
+        place: '清大蒙民偉樓 206',
+        summary: '延續情緒覺察練習，複習情緒時間軸與立即救援方法，透過輕鬆不評斷的小組交流拼出自己的觀察地圖。',
+        albumUrl: 'https://photos.app.goo.gl/VEPFUDjPq6AJRvPEA'
+      },
       {
         semester: '115-1',
         date: '10/07 (三)',
@@ -455,26 +528,50 @@ const BWY_ZONES = [
       },
       {
         semester: '114-2',
-        date: '03/04 & 03/18',
-        title: '《情緒氣象觀測站》在雨天為自己撐把傘 & 成為別人的太陽',
-        place: '清大蒙民偉樓 4 樓 / 水木',
-        summary: '不壓抑情緒，而是陪你看見它、理解它；當外在天氣難以掌控，學會溫柔照顧內在氣候。',
+        date: '03/18 (三)',
+        title: '《情緒氣象觀測站 2》成為別人的太陽',
+        place: '清大水木',
+        summary: '《情緒氣象觀測站》系列第二場主題社課（2026 年 3 月 18 日）。',
+        albumUrl: 'https://photos.app.goo.gl/utR4Y21nCQDKPxW28'
+      },
+      {
+        semester: '114-2',
+        date: '03/04 (三)',
+        title: '《情緒氣象觀測站 1》在雨天，為自己撐把傘',
+        place: '清大蒙民偉樓 4 樓',
+        summary: '不教你壓抑情緒，而是透過覺察練習與溫柔引導，陪你看見並理解它；當外在天氣難以掌控，學會慢慢照顧內在氣候。',
         albumUrl: 'https://photos.app.goo.gl/tHNRneiFtgnjXvEGA'
       },
       {
         semester: '114-1',
-        date: '10/01 & 10/08',
-        title: '《從心啟程：忍者食堂》情緒辨辨丸 & 冰火舒舒菓',
+        date: '10/08 (三)',
+        title: '《從心啟程 II：忍者食堂》冰火舒舒菓',
         place: '清大蒙民偉樓 207',
-        summary: '修練真正的情緒忍術！辨識正負向情緒模式，學會轉彎思考並恰當表達內心感受。',
+        summary: '面對生活各種情緒，除了「忍住」更要懂得動態調整內心；練習察覺後恰當表達，透過調整情緒讓事情更圓滿，感受讓情緒轉彎的幸福。',
+        albumUrl: 'https://photos.app.goo.gl/GHzaiyn64AcbERyw9'
+      },
+      {
+        semester: '114-1',
+        date: '10/01 (三)',
+        title: '《從心啟程 I：忍者食堂》情緒辨辨丸',
+        place: '清大蒙民偉樓 207',
+        summary: '修練內心忍術！面對生活情緒不只是「忍住」，帶你辨識常見的正負向情緒模式，在關鍵時刻掌握情緒並適當回應。',
         albumUrl: 'https://photos.app.goo.gl/q561gG5jibbLrZAn6'
       },
       {
         semester: '113-2',
-        date: '03/05 & 03/26',
-        title: 'SEE-L 課程《成長來+1》&《正念幸福 Get》',
+        date: '03/26 (三)',
+        title: 'SEE-L 課程《正念幸福 Get》',
         place: '清大蒙民偉樓 207',
-        summary: '透過專注力魔法小遊戲、正念飲食與呼吸練習，讓平靜與快樂成為日常能力。',
+        summary: '運用正念飲食與呼吸練習探索內心平靜與專注力，在體驗活動與討論中學會在日常放鬆身心。',
+        albumUrl: 'https://photos.app.goo.gl/WBn96TUuhyPHsYQG6'
+      },
+      {
+        semester: '113-2',
+        date: '03/05 (三)',
+        title: 'SEE-L 課程《成長來+1》',
+        place: '清大蒙民偉樓 207',
+        summary: '透過小遊戲、討論與靜心練習體驗專注力的魔法，學會更穩定地面對生活挑戰，並與夥伴交流成長。',
         albumUrl: 'https://photos.app.goo.gl/7i1NyLJF6etrBdMk6'
       }
     ]
@@ -521,7 +618,7 @@ const BWY_ZONES = [
         date: '09/30 (三)',
         title: '《上週的作業是說謝謝》幕後功臣線上互動與感恩串聯',
         place: '清大蒙民偉樓 206',
-        summary: '透過互動遊戲與影像回顧，看見活動背後默默付出的小齒輪，把感謝化為溫暖旋律。',
+        summary: '透過線上互動小遊戲，一起看見活動背後默默運作的小齒輪，把感謝串聯起來、照亮心中的角落。',
         albumUrl: 'https://photos.app.goo.gl/sRMJ7KxutR8D8DbF7'
       },
       {
@@ -596,15 +693,14 @@ const BWY_ZONES = [
         title: '《與你蔬說心語》蔬食饗宴 × 營隊故事 × Live Podcast',
         place: '清大蒙民偉樓 102',
         summary: '吃飯聽 Podcast 不如來現場邊吃邊聊！在放鬆的樂音與美食中，聽見大專營真實的生命故事。',
-        albumUrl: 'https://photos.app.goo.gl/Z11QdqUGMCKSFgjD9'
+        albumUrl: 'https://photos.app.goo.gl/xXbyz4feTVDH9omz5'
       },
       {
         semester: '113-1',
         date: '12/14 (六)',
         title: '《轉彎遇見美好》福青攝影外拍實作課',
         place: '清大校園與外拍景點',
-        summary: '由專業攝影師帶領，學習從最容易忽略的生活場景中透過鏡頭發現美的存在。',
-        albumUrl: 'https://photos.app.goo.gl/Bquew41K1SeESvai6'
+        summary: '由專業攝影師帶領，學習從最容易忽略的生活場景中透過鏡頭發現美的存在。'
       }
     ]
   },
@@ -647,12 +743,12 @@ const BWY_ZONES = [
     ],
     courses: [
       {
-        semester: '113-1 ~ 115-1',
-        date: '每年 4 月 / 10 月 / 12 月',
-        title: '《期中期末關懷得來速》All Pass 糖 × 馬拉松補給站',
+        semester: '115-1',
+        date: '10/28 (三)',
+        title: '《期中關懷》課業馬拉松的溫暖補給站',
         place: '清大蒙民偉樓 207',
-        summary: '考試像漫長的馬拉松，我們準備了 All Pass 糖、溫暖點心與祝福小卡，祝大家關關難過關關過！',
-        albumUrl: 'https://photos.app.goo.gl/1aYiXJWSPACvSZXL7'
+        summary: '期中考像一場漫長的馬拉松，邀請大家暫時放下課業煩惱，一起來吃飯聊天、在歡笑與美食中補充能量。',
+        albumUrl: 'https://photos.app.goo.gl/rixE8V3JJwpSWgvy9'
       },
       {
         semester: '114-2',
@@ -663,12 +759,42 @@ const BWY_ZONES = [
         albumUrl: 'https://photos.app.goo.gl/v5C8zJ6ABGCYVkRK9'
       },
       {
-        semester: '113-1 & 114-1',
+        semester: '114-1',
+        date: '10/22 (三)',
+        title: '《沒有什麼是一頓飯解決不了的》期中關懷得來速',
+        place: '清大蒙民偉樓 207',
+        summary: '期中考週不串寮、沒社課，準備胡椒餅與豆花讓同學取餐即走，為考試週補充滿滿能量。'
+      },
+      {
+        semester: '114-1',
         date: '09/28–09/29',
         title: '《福青 Fun 心二日營》大地戲水 × 美味蔬食 × 螢火蟲之約',
         place: '苗栗熊月山莊',
-        summary: '兩天一夜走出校園，在山林與星空下輕鬆打開心房，讓彼此的生命擁有更多深刻交集。',
-        albumUrl: 'https://photos.app.goo.gl/XEDL64RXvCThVV8J8'
+        summary: '兩天一夜走出校園，在山林與星空下輕鬆打開心房，讓彼此的生命擁有更多深刻交集。'
+      },
+      {
+        semester: '113-2',
+        date: '05/28 (三)',
+        title: '《期末關懷・能量滿滿》期末饗宴',
+        place: '清大蒙民偉樓 206',
+        summary: '老師們準備窯烤麵包、芋頭西米露與義大利麵等豐盛自助式蔬食餐點與水果，邀請同學吃飯放鬆、迎戰期末。',
+        albumUrl: 'https://photos.app.goo.gl/TZWmSWacQJfXsJ3p7'
+      },
+      {
+        semester: '113-2',
+        date: '05/21 (三)',
+        title: '《AllPa 大會期末饗宴 吃好吃滿》期末大會 × All Pass 糖快閃',
+        place: '清大蒙民偉樓 206 & 小吃部野台',
+        summary: '傍晚先於小吃部野台舉辦期末 All Pass 糖快閃，晚間在蒙民偉樓共進期末饗宴、回顧學期點滴並祝福畢業生。',
+        albumUrl: 'https://photos.app.goo.gl/AxPMnvwgwHn8ed1D9'
+      },
+      {
+        semester: '113-2',
+        date: '04/09 (三)',
+        title: '期中關懷｜人際互動練習',
+        place: '清大蒙民偉樓 207',
+        summary: '113-2 學期 4 月 9 日期中關懷活動（人際互動練習一）。',
+        albumUrl: 'https://photos.app.goo.gl/MgzhQfMaPr2hR6fY9'
       },
       {
         semester: '113-2',
@@ -677,6 +803,29 @@ const BWY_ZONES = [
         place: '清大蒙民偉樓 102',
         summary: '邀請多位科技業資深前輩與清交同學面對面對談，剖析升學 vs. 就業趨勢，少走冤枉路。',
         albumUrl: 'https://photos.app.goo.gl/ZvbsMmQFdNkVtqeq5'
+      },
+      {
+        semester: '113-1',
+        date: '12/11 (三)',
+        title: '幸福充電站 Part 2《幸福，有你真好~》期末大會 × 期末關懷',
+        place: '清大蒙民偉樓 207',
+        summary: '113-1 學期 12 月 11 日期末大會與期末關懷活動（人際互動練習二與發送 All Pass 糖）。',
+        albumUrl: 'https://photos.app.goo.gl/nAq6Yp6KfA2cvo9F6'
+      },
+      {
+        semester: '113-1',
+        date: '10/23 (三)',
+        title: '心靈中繼站《心靈來一客》期中關懷',
+        place: '清大蒙民偉樓 207',
+        summary: '113-1 學期 10 月 23 日期中關懷活動（人際互動練習一與發送 All Pass 糖）。',
+        albumUrl: 'https://photos.app.goo.gl/1aYiXJWSPACvSZXL7'
+      },
+      {
+        semester: '113-1',
+        date: '10/05 (六)',
+        title: '福青 Fun 心二日營',
+        place: '苗栗熊月山莊',
+        summary: '113-1 學期 10 月 5 日聯合社課，前往苗栗熊月山莊舉行大專營保溫與招生二日營。'
       }
     ]
   },
@@ -766,14 +915,6 @@ const BWY_ZONES = [
       '一鍵跨島傳送門：點擊即可前往《2026 清大福青社蔬食地圖：天空之城浮島》3D 網站與「完整校外蔬食地圖」Google Maps'
     ],
     courses: [
-      {
-        semester: '姊妹企劃連動',
-        date: 'TOP 10 浮島 + 73 店全圖鑑',
-        title: '《2026 清大福青社蔬食地圖：天空之城浮島》3D 互動導覽',
-        place: '清大校園地標 × 成功湖 × 清交生活圈',
-        summary: '結合青花菜熱氣球、胡蘿蔔飛船、清大 75 秒紅綠燈、清華胖達松鼠尋寶與「抱抱地球 2」美照拍貼機。',
-        albumUrl: 'https://kermit548.github.io/NTHU_BWY_veggie/island.html'
-      },
       {
         semester: '開源專案紀錄',
         date: '24 階段實戰調優',
@@ -1323,6 +1464,7 @@ function filterBwyZones(categoryFilter = 'all', query = '') {
       zone.whyTitle || '',
       zone.whyWeLearn,
       ...(zone.coreSkills || []),
+      ...(zone.whyDirections || []),
       ...(zone.highlights || []),
       ...(zone.courses || []).map((c) => `${c.title} ${c.summary} ${c.place}`)
     ]

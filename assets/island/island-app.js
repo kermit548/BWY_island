@@ -152,6 +152,11 @@ class BwyLearningIslandApp {
       detailSkills: document.getElementById('detail-skills'),
       detailWhyTitle: document.getElementById('detail-why-title'),
       detailWhy: document.getElementById('detail-why'),
+      detailDirectionsWrap: document.getElementById('detail-directions-wrap'),
+      detailDirectionsTitle: document.getElementById('detail-directions-title'),
+      detailDirections: document.getElementById('detail-directions'),
+      detailWhyLinkWrap: document.getElementById('detail-why-link-wrap'),
+      detailWhyLink: document.getElementById('detail-why-link'),
       detailTimelineWrap: document.getElementById('detail-timeline-wrap'),
       detailTimeline: document.getElementById('detail-timeline'),
       detailHighlights: document.getElementById('detail-highlights'),
@@ -423,6 +428,34 @@ class BwyLearningIslandApp {
         p.textContent = para;
         this.dom.detailWhy.appendChild(p);
       });
+    if (this.dom.detailDirectionsWrap && this.dom.detailDirections) {
+      this.dom.detailDirections.textContent = '';
+      const dirItems = Array.isArray(target.whyDirections) ? target.whyDirections : [];
+      if (dirItems.length > 0) {
+        if (this.dom.detailDirectionsTitle) {
+          this.dom.detailDirectionsTitle.textContent = target.whyDirectionsTitle || '';
+        }
+        dirItems.forEach((entry) => {
+          const li = document.createElement('li');
+          li.textContent = entry;
+          this.dom.detailDirections.appendChild(li);
+        });
+        this.dom.detailDirectionsWrap.hidden = false;
+      } else {
+        this.dom.detailDirectionsWrap.hidden = true;
+      }
+    }
+    if (this.dom.detailWhyLinkWrap && this.dom.detailWhyLink) {
+      if (target.whyLink && target.whyLink.url && target.whyLink.label) {
+        this.dom.detailWhyLink.href = target.whyLink.url;
+        this.dom.detailWhyLink.textContent = target.whyLink.label;
+        this.dom.detailWhyLinkWrap.hidden = false;
+      } else {
+        this.dom.detailWhyLink.removeAttribute('href');
+        this.dom.detailWhyLink.textContent = '';
+        this.dom.detailWhyLinkWrap.hidden = true;
+      }
+    }
     if (this.dom.detailTimelineWrap && this.dom.detailTimeline) {
       this.dom.detailTimeline.textContent = '';
       const timelineItems = Array.isArray(target.timeline) ? target.timeline : [];

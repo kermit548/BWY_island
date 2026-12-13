@@ -807,8 +807,26 @@ html[data-theme="night"] .pitch-heading {
   margin-bottom: 10px;
 }
 
-.detail-timeline-wrap[hidden] {
+.detail-timeline-wrap[hidden],
+.detail-why-link-wrap[hidden] {
   display: none;
+}
+
+.detail-directions-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+}
+
+.detail-directions-list li + li {
+  margin-top: 5px;
+}
+
+.detail-why-link-wrap {
+  margin: 10px 0 12px;
 }
 
 .detail-timeline-wrap {
