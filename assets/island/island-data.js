@@ -954,11 +954,12 @@ const BWY_ZONES = [
       },
       {
         semester: '常設',
-        date: '每週六 & 寒暑假',
-        title: '《新竹福青學堂 × 大專青年生命成長營》跨校夥伴大會師',
-        place: '新竹科學園區周邊 / 國立雲林科技大學',
-        summary: '串聯清大、陽明交大、明新科大與全台各大專院校青年，一起討論生命課題、建立跨校深厚情誼。',
-        albumUrl: 'https://bwfoce.org/web/article/%E7%A6%8F%E6%99%BA%E9%9D%92%E5%B9%B4%E7%A4%BE-YoINZAN6Z2S5bm0Leemj.aZuumdkuW5tOekvg~~'
+        date: '週六（非每週舉辦）',
+        title: '《新竹福青學堂》跨校夥伴大會師',
+        place: '新竹市忠孝路 45 號 2 樓（里仁清大店樓上）',
+        summary: '延續心靈提升的學習與同儕陪伴，透過四大系列課程、職涯探索課程與各領域生命故事講座，結合有機農場參訪、音樂會及感恩園遊會等活動，練習觀察自省、思考人生方向並培養服務利他的心。',
+        albumUrl: 'https://bwfoce.org/web/group/%E9%9D%92%E5%B9%B4/%E7%A6%8F%E9%9D%92%E5%AD%B8%E5%A0%82',
+        linkLabel: '🌐 查看《福青學堂》官方專頁'
       }
     ]
   },
