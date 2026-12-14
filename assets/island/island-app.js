@@ -22,6 +22,7 @@
     getBwyLiveStatus,
     filterBwyZones,
     doesBwyTargetMatchQuery,
+    getBwyCopyPitch,
     computeQuizRecommendation
   } = global.BWY_DATA;
 
@@ -153,10 +154,13 @@ class BwyLearningIslandApp {
       detailCategory: document.getElementById('detail-category'),
       detailTitle: document.getElementById('detail-title'),
       detailMetaphor: document.getElementById('detail-metaphor'),
+      detailPitchSection: document.getElementById('detail-pitch-section'),
       detailPitch: document.getElementById('detail-pitch'),
       btnCopyPitch: document.getElementById('btn-copy-pitch'),
       detailSpecialSection: document.getElementById('detail-special-section'),
+      detailSkillsSection: document.getElementById('detail-skills-section'),
       detailSkills: document.getElementById('detail-skills'),
+      detailWhySection: document.getElementById('detail-why-section'),
       detailWhyTitle: document.getElementById('detail-why-title'),
       detailWhy: document.getElementById('detail-why'),
       detailDirectionsWrap: document.getElementById('detail-directions-wrap'),
@@ -170,6 +174,8 @@ class BwyLearningIslandApp {
       detailExtraLinksWrap: document.getElementById('detail-extra-links-wrap'),
       coursesHeading: document.getElementById('courses-heading'),
       detailCourses: document.getElementById('detail-courses'),
+      detailGcmSection: document.getElementById('detail-gcm-section'),
+      detailGcmList: document.getElementById('detail-gcm-list'),
       btnOpenGlobalClubs: document.getElementById('btn-open-global-clubs'),
       btnResetView: document.getElementById('btn-reset-view'),
       btnOpenQuiz: document.getElementById('btn-open-quiz'),
@@ -466,12 +472,25 @@ class BwyLearningIslandApp {
     this.dom.detailMetaphor.textContent = `🎠 3D 樂園場景：${target.metaphor}`;
     this.dom.detailPitch.textContent = target.elevatorPitch;
 
+    // 依園區動態調整專屬區塊位置（Z09 置於能力與為什麼之後；其餘維持於介紹卡後）
+    if (this.dom.detailSpecialSection && this.dom.detailPitchSection && this.dom.detailWhySection) {
+      if (target.isGlobalMarina) {
+        this.dom.detailWhySection.after(this.dom.detailSpecialSection);
+      } else {
+        this.dom.detailPitchSection.after(this.dom.detailSpecialSection);
+      }
+    }
+
     // 渲染遊艇碼頭「全球福智青年社一覽表」或「天空之城蔬食浮島連動」專屬區塊
     this.renderSpecialSection(target);
 
-    // 核心能力標籤
+    // 核心能力標籤（無標籤項目時自動隱藏該區塊，如 Z10）
     this.dom.detailSkills.textContent = '';
-    (target.coreSkills || []).forEach((skill) => {
+    const coreSkills = Array.isArray(target.coreSkills) ? target.coreSkills : [];
+    if (this.dom.detailSkillsSection) {
+      this.dom.detailSkillsSection.hidden = coreSkills.length === 0;
+    }
+    coreSkills.forEach((skill) => {
       const chip = document.createElement('span');
       chip.className = 'skill-badge';
       chip.textContent = `# ${skill}`;
@@ -619,6 +638,74 @@ class BwyLearningIslandApp {
 
       this.dom.detailCourses.appendChild(card);
     });
+
+    this.renderGcmSection(target);
+  }
+
+  /**
+   * 渲染 Z07「福智青年讚頌團（GCM）近年演出資訊」區塊（置於相簿區塊下方）
+   */
+  renderGcmSection(target) {
+    const sec = this.dom.detailGcmSection;
+    const list = this.dom.detailGcmList;
+    if (!sec || !list) return;
+    list.textContent = '';
+
+    const items = Array.isArray(target.gcmPerformances) ? target.gcmPerformances : [];
+    if (items.length === 0) {
+      sec.hidden = true;
+      return;
+    }
+    sec.hidden = false;
+
+    items.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'course-card';
+
+      const meta = document.createElement('div');
+      meta.className = 'course-meta';
+
+      const badge = document.createElement('span');
+      badge.className = 'course-sem-badge';
+      badge.textContent = item.badge || 'GCM 資訊';
+
+      const placeSpan = document.createElement('span');
+      placeSpan.className = 'course-place-pill';
+      placeSpan.textContent = `📍 ${item.place || '福智青年讚頌團'}`;
+
+      meta.append(badge, placeSpan);
+
+      const title = document.createElement('h4');
+      title.className = 'course-title';
+      title.textContent = item.title;
+
+      const summary = document.createElement('p');
+      summary.className = 'course-summary';
+      summary.textContent = item.summary;
+
+      card.append(meta, title, summary);
+
+      const links = Array.isArray(item.links) ? item.links : [];
+      if (links.length > 0) {
+        const linkWrap = document.createElement('div');
+        linkWrap.className = 'detail-extra-links-wrap';
+        links.forEach((entry) => {
+          if (!entry || !entry.url || !entry.label) return;
+          const a = document.createElement('a');
+          a.className = 'course-album-link';
+          a.href = entry.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = entry.label;
+          linkWrap.appendChild(a);
+        });
+        if (linkWrap.childElementCount > 0) {
+          card.appendChild(linkWrap);
+        }
+      }
+
+      list.appendChild(card);
+    });
   }
 
   /**
@@ -690,14 +777,6 @@ class BwyLearningIslandApp {
       });
 
       sec.appendChild(regionStack);
-
-      const srcLink = document.createElement('a');
-      srcLink.className = 'course-album-link';
-      srcLink.href = BWY_GLOBAL_CLUBS.sourceUrl;
-      srcLink.target = '_blank';
-      srcLink.rel = 'noopener noreferrer';
-      srcLink.textContent = '🌐 對照福智文教基金會「全球福智青年社一覽表」官方網頁';
-      sec.appendChild(srcLink);
       return;
     }
 
@@ -728,25 +807,6 @@ class BwyLearningIslandApp {
 
       portalBtns.append(linkMain, linkFullMap);
       sec.appendChild(portalBtns);
-
-      const eggSub = document.createElement('h4');
-      eggSub.className = 'sky-sub-heading';
-      eggSub.textContent = '✨ 本站微縮還原之《天空之城蔬食地圖》4 大招牌彩蛋';
-      sec.appendChild(eggSub);
-
-      const eggGrid = document.createElement('div');
-      eggGrid.className = 'sky-egg-list';
-      BWY_SKY_ISLAND_LINK.easterEggs.forEach((eg) => {
-        const item = document.createElement('div');
-        item.className = 'sky-egg-card';
-        const title = document.createElement('strong');
-        title.textContent = eg.name;
-        const desc = document.createElement('p');
-        desc.textContent = eg.desc;
-        item.append(title, desc);
-        eggGrid.appendChild(item);
-      });
-      sec.appendChild(eggGrid);
 
       const storeSub = document.createElement('h4');
       storeSub.className = 'sky-sub-heading';
@@ -1283,10 +1343,11 @@ class BwyLearningIslandApp {
     this.dom.btnPrevZone.addEventListener('click', () => this.stepTarget(-1));
     this.dom.btnNextZone.addEventListener('click', () => this.stepTarget(1));
 
-    // 複製「你在福青社都學什麼？」回答
+    // 複製「你在福青社都學什麼？」回答（轉為第一人稱「我在學……」）
     this.dom.btnCopyPitch.addEventListener('click', () => {
       const target = this.findTargetById(this.activeTargetId);
-      const text = `【${target.name}】${target.elevatorPitch}`;
+      const copyPitch = getBwyCopyPitch(target);
+      const text = `【${target.name}】${copyPitch}`;
       navigator.clipboard?.writeText(text).catch(() => {});
       this.showToast('📋 已複製這段介紹詞！可以直接貼到 LINE 或 IG 回覆朋友囉！');
     });
