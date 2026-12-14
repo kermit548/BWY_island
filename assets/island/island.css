@@ -65,6 +65,28 @@ html[data-theme="night"] .pitch-card {
   background: rgba(226, 99, 69, 0.16);
 }
 
+html[data-theme="night"] .hud-btn-secondary,
+html[data-theme="night"] .mini-pill-secondary {
+  background: rgba(24, 36, 60, 0.82);
+  color: #cbd5e1;
+  border-color: rgba(203, 213, 225, 0.24);
+}
+
+html[data-theme="night"] .zone-label-pin.is-dimmed .zone-label-pill {
+  background: rgba(20, 31, 52, 0.92);
+  color: #cdd6e4;
+  border-color: rgba(148, 163, 184, 0.45);
+  box-shadow: 0 2px 10px rgba(4, 8, 20, 0.4);
+}
+
+html[data-theme="night"] .dir-code-pill {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="night"] .onboarding-routine-line {
+  color: var(--accent-gold);
+}
+
 *,
 *::before,
 *::after {
@@ -251,6 +273,81 @@ body {
   border-color: #d9a71c;
 }
 
+.hud-btn-entry,
+.icon-btn.menu-map-btn.hud-btn-entry {
+  background: var(--accent-coral-dark);
+  color: #fff;
+  border-color: #9e351c;
+}
+
+.hud-btn-secondary,
+.mini-pill-secondary {
+  background: rgba(255, 252, 245, 0.78);
+  color: #5a4230;
+  border-color: rgba(186, 142, 98, 0.24);
+  font-weight: 600;
+}
+
+.onboarding-banner {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 14px;
+  background: var(--surface-card-strong);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-toy);
+}
+
+.onboarding-banner[hidden] {
+  display: none;
+}
+
+.onboarding-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.onboarding-text-desktop {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.onboarding-text-mobile {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.onboarding-main-line {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--text-primary);
+}
+
+.onboarding-sub-line {
+  margin: 0;
+  font-size: 0.71rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.onboarding-routine-line {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--accent-coral-dark);
+}
+
 .icon-btn {
   width: 38px;
   height: 38px;
@@ -345,12 +442,25 @@ body {
   position: absolute;
   top: 0;
   left: 0;
+  transform-origin: center center;
   will-change: transform;
   pointer-events: auto;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+}
+
+.zone-label-pill {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+  transform-origin: center center;
+  will-change: transform;
   padding: 5px 11px;
   border-radius: var(--radius-pill);
   background: var(--surface-card-strong);
@@ -360,14 +470,25 @@ body {
   font-size: 0.8rem;
   font-weight: 800;
   white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.zone-label-pin.is-dimmed .zone-label-pill {
+  background: rgba(244, 239, 229, 0.94);
+  color: #4d3b2d;
+  border-color: rgba(130, 108, 88, 0.55);
+  box-shadow: 0 2px 8px rgba(59, 42, 30, 0.14);
 }
 
 .zone-label-pin:hover,
 .zone-label-pin.is-active {
+  z-index: 28;
+}
+
+.zone-label-pin:hover .zone-label-pill,
+.zone-label-pin.is-active .zone-label-pill {
   background: var(--pin-color, #e26345);
   color: #fff;
-  z-index: 15;
 }
 
 .zone-label-pin .pin-code {
@@ -378,7 +499,7 @@ body {
   font-size: 0.7rem;
 }
 
-.zone-label-pin.is-featured::after {
+.zone-label-pin.is-featured .zone-label-pill::after {
   content: "★ 當季";
   margin-left: 3px;
   padding: 1px 6px;
@@ -622,9 +743,26 @@ body {
 }
 
 .dir-item-name {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.85rem;
   font-weight: 800;
+}
+
+.dir-code-pill {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(59, 42, 30, 0.1);
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.dir-name-text {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -632,11 +770,19 @@ body {
 
 .dir-item-sub {
   display: block;
+  margin-top: 2px;
   font-size: 0.73rem;
+  line-height: 1.38;
   color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+}
+
+.dir-empty-note {
+  margin: 12px 6px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-align: center;
 }
 
 .directory-footer {
@@ -685,6 +831,10 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.detail-drag-handle {
+  display: none;
 }
 
 .detail-nav-btns {
@@ -922,6 +1072,7 @@ html[data-theme="night"] .story-timeline-list li::before {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 6px;
   font-size: 0.74rem;
   color: var(--text-secondary);
@@ -934,6 +1085,12 @@ html[data-theme="night"] .story-timeline-list li::before {
   background: rgba(90, 164, 214, 0.2);
   font-weight: 800;
   color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.course-place-pill {
+  white-space: nowrap;
 }
 
 .course-title {
@@ -949,13 +1106,50 @@ html[data-theme="night"] .story-timeline-list li::before {
   color: var(--text-secondary);
 }
 
+.detail-extra-links-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.detail-extra-links-wrap[hidden] {
+  display: none;
+}
+
+.detail-messenger-cta {
+  margin: 12px 0 4px;
+  display: flex;
+}
+
+.detail-messenger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  background: #145dbf;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(20, 93, 191, 0.25);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.detail-messenger-btn:hover {
+  background: #0f4999;
+  transform: translateY(-1px);
+}
+
 .course-album-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: var(--accent-coral);
+  background: var(--accent-coral-dark);
   color: #fff;
   text-decoration: none;
   font-size: 0.76rem;
@@ -963,7 +1157,7 @@ html[data-theme="night"] .story-timeline-list li::before {
 }
 
 .course-album-link:hover {
-  background: var(--accent-coral-dark);
+  background: #a6381e;
 }
 
 /* Z09 遊艇碼頭「全球福智青年社一覽表」與 Z10「天空之城蔬食浮島連動」專屬樣式 */
@@ -1173,6 +1367,7 @@ html[data-theme="night"] .sky-sub-heading {
 .dialog-title {
   margin: 4px 0 0;
   font-size: clamp(1.1rem, 1rem + 0.35vw, 1.35rem);
+  text-wrap: balance;
 }
 
 .dialog-body {
@@ -1201,6 +1396,23 @@ html[data-theme="night"] .sky-sub-heading {
   margin: 0 0 10px;
   font-size: 0.92rem;
   font-weight: 800;
+  text-wrap: balance;
+}
+
+.quiz-pending-card {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(90, 164, 214, 0.12);
+  border: 1.5px dashed rgba(90, 164, 214, 0.45);
+}
+
+.quiz-pending-text {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
 }
 
 .quiz-options-list {
@@ -1270,6 +1482,7 @@ html[data-theme="night"] .sky-sub-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -1284,6 +1497,8 @@ html[data-theme="night"] .sky-sub-heading {
   padding: 2px 7px;
   border-radius: var(--radius-pill);
   background: rgba(0, 0, 0, 0.08);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .treasure-desc {
@@ -1386,6 +1601,7 @@ html[data-theme="night"] .vision-card h4 {
   .zone-label-pin,
   .search-input,
   .course-album-link,
+  .detail-messenger-btn,
   .theme-filter-btn {
     min-block-size: 44px;
     min-inline-size: 44px;
@@ -1400,8 +1616,17 @@ html[data-theme="night"] .vision-card h4 {
 
   .btn-text-desktop,
   .control-hints,
-  .brand-subtitle {
+  .brand-subtitle,
+  .onboarding-text-desktop {
     display: none;
+  }
+
+  .onboarding-text-mobile {
+    display: flex;
+  }
+
+  .onboarding-banner {
+    padding: 7px 10px;
   }
 
   .hud-header {
@@ -1527,6 +1752,23 @@ html[data-theme="night"] .vision-card h4 {
 
   .detail-drawer:not(.is-open) {
     transform: translateY(105%);
+  }
+
+  .detail-topbar {
+    position: relative;
+    padding-top: 15px;
+  }
+
+  .detail-drag-handle {
+    display: block;
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: rgba(138, 114, 92, 0.45);
   }
 }
 

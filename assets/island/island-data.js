@@ -66,6 +66,7 @@ const BWY_CENTRAL_HUB = {
   code: 'HUB',
   name: '福青希望熱氣球主廣場',
   shortName: '希望熱氣球',
+  subtitle: '熱氣球主廣場 · 社課故事起點',
   category: 'core',
   categoryLabel: '核心地標 · 第 59 屆大專營主視覺',
   metaphor: '五色方格拼布熱氣球 × 藤編吊籃與五位揮手福青夥伴',
@@ -155,7 +156,7 @@ const BWY_ZONES = [
     code: 'Z01',
     name: '西式蔬食快餐館',
     shortName: '蔬食快餐館',
-    subtitle: '蔬食月 × 特蔬任務 DIY × 植感生活展',
+    subtitle: '蔬食月 × 料理 DIY × 植感生活展',
     category: 'sustainability',
     categoryLabel: '飲食永續 · 蔬食推廣',
     metaphor: '美式復古蔬食漢堡薯條快餐店與戶外紅傘座席',
@@ -266,7 +267,7 @@ const BWY_ZONES = [
     code: 'Z02',
     name: '中式團圓飯館',
     shortName: '蹭飯團飯館',
-    subtitle: '開學蹭飯團 × 週三溫馨共餐 × 期末百家菜饗宴',
+    subtitle: '週二週三蹭飯團 × 期末百家菜',
     category: 'companionship',
     categoryLabel: '善友陪伴 · 家的溫暖',
     metaphor: '高掛紅燈籠、木格花窗與圓桌蒸籠的中式團圓餐館',
@@ -340,7 +341,7 @@ const BWY_ZONES = [
     code: 'Z03',
     name: '陽光淨灘海灣',
     shortName: '陽光淨灘灣',
-    subtitle: '手護海洋 × 南寮跨校淨灘 × 無痕生活實驗室',
+    subtitle: '南寮跨校淨灘 × 無痕減塑行動',
     category: 'sustainability',
     categoryLabel: '海洋護生 · 減塑行動',
     metaphor: '蔚藍漸層海浪、金色沙灘、微笑綠蠵龜與淨灘竹簍海灣',
@@ -395,7 +396,7 @@ const BWY_ZONES = [
         date: '03/22 (六)',
         title: '《手護海洋，淨一份心》春季淨灘行動',
         place: '新竹海岸線（福青跨校淨灘）',
-        summary: '113-2 學期 2025 年 3 月 22 日《手護海洋，淨一份心》淨灘行動紀錄。',
+        summary: '113-2 學期 03/22 (六)《手護海洋，淨一份心》淨灘行動紀錄。',
         albumUrl: 'https://photos.app.goo.gl/SrYG47kLf1gCEwEo9'
       }
     ]
@@ -405,7 +406,7 @@ const BWY_ZONES = [
     code: 'Z04',
     name: '綠意微縮植物園',
     shortName: '微縮植物園',
-    subtitle: '種樹護地球 × 苔苔不絕水苔球 × 綠色保育標章',
+    subtitle: '種樹護地球 × 水苔球 × 綠保標章',
     category: 'sustainability',
     categoryLabel: '大地復育 · 綠手指手作',
     metaphor: '圓頂玻璃溫室、海岸防風林樹苗與懸掛水苔球花園',
@@ -472,7 +473,7 @@ const BWY_ZONES = [
     code: 'Z05',
     name: '情緒氣象觀測屋',
     shortName: '情緒氣象屋',
-    subtitle: 'SEE-L 社會情緒學習 × 忍者食堂 × 身體暫停鍵',
+    subtitle: 'SEE-L 情緒覺察 × 忍者食堂',
     category: 'mindfulness',
     categoryLabel: '心靈成長 · 情緒減壓',
     metaphor: '晴雨太陽風向儀木屋與日式「忍者食堂」屋台',
@@ -531,7 +532,7 @@ const BWY_ZONES = [
         date: '03/18 (三)',
         title: '《情緒氣象觀測站 2》成為別人的太陽',
         place: '清大水木',
-        summary: '《情緒氣象觀測站》系列第二場主題社課（2026 年 3 月 18 日）。',
+        summary: '114-2 學期 03/18 (三)《情緒氣象觀測站》系列第二場主題社課。',
         albumUrl: 'https://photos.app.goo.gl/utR4Y21nCQDKPxW28'
       },
       {
@@ -581,7 +582,7 @@ const BWY_ZONES = [
     code: 'Z06',
     name: '感恩卡傳郵局',
     shortName: '感恩卡傳郵局',
-    subtitle: '教師節與母親節免費寄卡 × 果凍蠟燭手作 × 觀功念恩',
+    subtitle: '教師母親節寄卡 × 果凍蠟手作',
     category: 'gratitude',
     categoryLabel: '觀功念恩 · 卡片傳恩情',
     metaphor: '復古暖綠郵局亭、紅綠雙郵筒、飛翔翅膀明信片與手作工坊',
@@ -660,7 +661,7 @@ const BWY_ZONES = [
     code: 'Z07',
     name: '天空之旅露天音樂台',
     shortName: '讚頌音樂台',
-    subtitle: '福青讚頌團 GCM × Live Podcast × MIT 多媒體攝影',
+    subtitle: '讚頌團 GCM × MIT 攝影 × Podcast',
     category: 'mindfulness',
     categoryLabel: '藝術淨化 · 發現美好',
     metaphor: '金色音符拱門、木吉他與爵士架子鼓舞台、星光草地劇場',
@@ -686,6 +687,16 @@ const BWY_ZONES = [
       '福智青年讚頌團（GCM）：大團、樂團、領唱、行政四大團隊，巡演《天空之旅》音樂會',
       '福青多媒體（MIT）：開設《轉彎遇見美好》外拍攝影課與多媒體工作坊'
     ],
+    extraLinks: [
+      {
+        label: '🎵 福智青年讚頌團（GCM）粉專',
+        url: 'https://www.facebook.com/GlobalChantMission'
+      },
+      {
+        label: '📷 福青多媒體（MIT）粉專',
+        url: 'https://www.facebook.com/bwymit'
+      }
+    ],
     courses: [
       {
         semester: '113-2',
@@ -709,7 +720,7 @@ const BWY_ZONES = [
     code: 'Z08',
     name: '生命領航摩天輪與成長車站',
     shortName: '領航摩天輪',
-    subtitle: '大專生命成長營 × 名人職涯講座 × 期中 All Pass 糖補給站',
+    subtitle: '大專營 × 職涯講座 × 期中歐趴補給',
     category: 'growth',
     categoryLabel: '立志利他 · 職涯與營隊',
     metaphor: '八色玩具摩天輪、希望蒸汽火車站與 All Pass 糖得來速亭',
@@ -834,7 +845,7 @@ const BWY_ZONES = [
     code: 'Z09',
     name: '全球福青揚帆遊艇碼頭',
     shortName: '全球遊艇碼頭',
-    subtitle: '台灣 7 大區 × 北美美加 3 大區 × 全球 61 所大專校院福青社據點',
+    subtitle: '全台 7 區 × 北美 3 區 · 61 校連線',
     category: 'network',
     categoryLabel: '全球聯動 · 跨校福青網路',
     metaphor: '紅白條紋海港燈塔、木棧遊艇碼頭、揚帆雙遊艇與全球航線羅盤',
@@ -864,7 +875,7 @@ const BWY_ZONES = [
     ],
     courses: [
       {
-        semester: '全球據點總覽',
+        semester: '常設',
         date: '全年開放聯誼',
         title: '《全球福智青年社一覽表》台灣 51 校區 × 北美 10 校完整名錄',
         place: '全台 7 區 & 美國加州 / 紐約 / 加拿大溫哥華',
@@ -872,7 +883,7 @@ const BWY_ZONES = [
         albumUrl: 'https://bwfoce.org/web/article/%E5%85%A8%E7%90%83%E7%A6%8F%E6%99%BA%E9%9D%92%E5%B9%B4%E7%A4%BE%E4%B8%80%E8%A6%BD%E8%A1%A8-YoINvZN6Z2S5bm0Leemj.aZuumdkuW5tOekvg~~'
       },
       {
-        semester: '竹區跨校共學',
+        semester: '常設',
         date: '每週六 & 寒暑假',
         title: '《新竹福青學堂 × 大專青年生命成長營》跨校夥伴大會師',
         place: '新竹科學園區周邊 / 國立雲林科技大學',
@@ -886,7 +897,7 @@ const BWY_ZONES = [
     code: 'Z10',
     name: '天空之城・蔬食浮島飛空艇驛站',
     shortName: '天空蔬食驛站',
-    subtitle: '連動企劃《2026 清大福青社蔬食地圖》× 公共藝術清鏡門 × 75 秒紅綠燈',
+    subtitle: '清大蔬食地圖連動 · 清鏡門與胖達',
     category: 'network',
     categoryLabel: '跨島連動 · 天空之城蔬食地圖',
     metaphor: '微縮天空之城浮島、清大公共藝術「清鏡門」（1/3 北京清華校門與玻璃鏡）、青花菜熱氣球與清大 75 秒讀秒紅綠燈',
@@ -916,7 +927,7 @@ const BWY_ZONES = [
     ],
     courses: [
       {
-        semester: '開源專案紀錄',
+        semester: '常設',
         date: '24 階段實戰調優',
         title: '《NTHU_BWY_veggie》GitHub 專案與開發演進全紀錄',
         place: 'GitHub & 本地開發日誌',
@@ -1438,6 +1449,34 @@ function getBwyLiveStatus(now = new Date()) {
  * @param {string|string[]|Set<string>} categoryFilter
  * @param {string} query
  */
+function doesBwyTargetMatchQuery(target, query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return { matched: true, score: 0 };
+
+  const titleText = [target.name, target.shortName].filter(Boolean).join(' ').toLowerCase();
+  if (titleText.includes(q)) return { matched: true, score: 3 };
+
+  const primaryTagsText = [
+    target.subtitle || '',
+    target.categoryLabel || '',
+    ...(target.coreSkills || [])
+  ]
+    .join(' ')
+    .toLowerCase();
+  if (primaryTagsText.includes(q)) return { matched: true, score: 2 };
+
+  const secondaryText = [
+    target.metaphor || '',
+    ...(target.highlights || []),
+    ...(target.courses || []).map((c) => c.title || '')
+  ]
+    .join(' ')
+    .toLowerCase();
+  if (secondaryText.includes(q)) return { matched: true, score: 1 };
+
+  return { matched: false, score: 0 };
+}
+
 function filterBwyZones(categoryFilter = 'all', query = '') {
   const q = String(query || '').trim().toLowerCase();
   const selectedSet =
@@ -1450,28 +1489,21 @@ function filterBwyZones(categoryFilter = 'all', query = '') {
           : new Set();
   const showAllCategories = selectedSet.size === 0 || selectedSet.has('all');
 
-  return BWY_ZONES.filter((zone) => {
-    const matchCategory = showAllCategories || selectedSet.has(zone.category);
-    if (!matchCategory) return false;
-    if (!q) return true;
-    const haystack = [
-      zone.name,
-      zone.shortName,
-      zone.subtitle,
-      zone.categoryLabel,
-      zone.metaphor,
-      zone.elevatorPitch,
-      zone.whyTitle || '',
-      zone.whyWeLearn,
-      ...(zone.coreSkills || []),
-      ...(zone.whyDirections || []),
-      ...(zone.highlights || []),
-      ...(zone.courses || []).map((c) => `${c.title} ${c.summary} ${c.place}`)
-    ]
-      .join(' ')
-      .toLowerCase();
-    return haystack.includes(q);
-  });
+  const categoryMatches = BWY_ZONES.filter(
+    (zone) => showAllCategories || selectedSet.has(zone.category)
+  );
+  if (!q) return categoryMatches;
+
+  const scored = categoryMatches
+    .map((zone) => ({ zone, ...doesBwyTargetMatchQuery(zone, q) }))
+    .filter((entry) => entry.matched);
+
+  const primaryMatches = scored.filter((entry) => entry.score >= 2);
+  const effectiveMatches = primaryMatches.length > 0 ? primaryMatches : scored;
+
+  return effectiveMatches
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.zone);
 }
 
 /**
@@ -1515,6 +1547,7 @@ function computeQuizRecommendation(selectedIndices = []) {
     BWY_SKY_ISLAND_LINK,
     getBwyLiveStatus,
     filterBwyZones,
+    doesBwyTargetMatchQuery,
     computeQuizRecommendation
   };
 })(window);

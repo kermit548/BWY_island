@@ -2114,22 +2114,23 @@ class BwyIsland3DEngine {
       btn.className = 'zone-label-pin';
       btn.dataset.targetId = item.id;
       btn.style.setProperty('--pin-color', item.color);
+      btn.title = `${item.code} ${item.label}`;
 
-      const codeSpan = document.createElement('span');
-      codeSpan.className = 'pin-code';
-      codeSpan.textContent = item.code;
+      const pillSpan = document.createElement('span');
+      pillSpan.className = 'zone-label-pill';
 
       const textSpan = document.createElement('span');
       textSpan.textContent = item.label;
 
-      btn.append(codeSpan, textSpan);
+      pillSpan.append(textSpan);
+      btn.append(pillSpan);
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.onSelectTarget(item.id, item.id === this.hubData.id ? 'hub' : 'zone');
       });
 
       this.labelsLayer.appendChild(btn);
-      this.labelElements.set(item.id, { el: btn, anchor: item.anchor });
+      this.labelElements.set(item.id, { el: btn, pill: pillSpan, anchor: item.anchor, width: 0, height: 0, visible: true });
     });
   }
 
@@ -2140,14 +2141,30 @@ class BwyIsland3DEngine {
     this.camera.updateMatrixWorld();
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
-    const tempV = new THREE.Vector3();
+    if (w <= 0 || h <= 0) return;
 
-    this.labelElements.forEach(({ el, anchor }) => {
+    if (this._lastLabelViewportW !== w) {
+      this._lastLabelViewportW = w;
+      this.labelElements.forEach((entry) => {
+        entry.width = 0;
+        entry.height = 0;
+      });
+    }
+
+    const tempV = new THREE.Vector3();
+    const camPos = this.camera.position;
+    const candidates = [];
+
+    this.labelElements.forEach((entry, id) => {
+      const { el, anchor } = entry;
       tempV.copy(anchor);
       tempV.project(this.camera);
 
       if (tempV.z > 1) {
-        el.style.display = 'none';
+        if (entry.visible) {
+          el.style.display = 'none';
+          entry.visible = false;
+        }
         return;
       }
 
@@ -2155,13 +2172,119 @@ class BwyIsland3DEngine {
       const y = Math.round((-tempV.y * 0.5 + 0.5) * h);
 
       if (x < -80 || x > w + 80 || y < -50 || y > h + 50) {
-        el.style.display = 'none';
+        if (entry.visible) {
+          el.style.display = 'none';
+          entry.visible = false;
+        }
         return;
       }
 
-      el.style.display = 'inline-flex';
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      if (!entry.visible) {
+        el.style.display = 'inline-flex';
+        entry.visible = true;
+      }
+
+      candidates.push({
+        id,
+        entry,
+        el,
+        x,
+        y,
+        dist: anchor.distanceTo(camPos),
+        isActive: el.classList.contains('is-active'),
+        isFeatured: el.classList.contains('is-featured'),
+        isDimmed: el.classList.contains('is-dimmed')
+      });
     });
+
+    if (candidates.length === 0) return;
+
+    // 單批讀取未快取寬高之 DOM 尺寸，避免寫入與讀取交替造成排版重算
+    let minDist = Infinity;
+    let maxDist = -Infinity;
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      if (c.entry.width === 0) {
+        c.entry.width = (c.entry.pill || c.el).offsetWidth || 104;
+        c.entry.height = (c.entry.pill || c.el).offsetHeight || 30;
+      }
+      if (c.dist < minDist) minDist = c.dist;
+      if (c.dist > maxDist) maxDist = c.dist;
+    }
+
+    const distSpan = Math.max(8, maxDist - minDist);
+    candidates.sort((a, b) => {
+      if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+      if (a.isDimmed !== b.isDimmed) return a.isDimmed ? 1 : -1;
+      if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
+      return a.dist - b.dist;
+    });
+
+    const placedBoxes = [];
+    const gap = 6;
+    const minY = w <= 960 ? 52 : 44;
+    const maxY = Math.max(minY + 40, h - 26);
+
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      const depthRatio = THREE.MathUtils.clamp((c.dist - minDist) / distSpan, 0, 1);
+      let scale = 1.0 - depthRatio * 0.24;
+      if (c.isActive) scale = Math.max(scale, 1.0);
+
+      const boxW = c.entry.width * scale;
+      const boxH = c.entry.height * scale;
+      const halfW = boxW * 0.5;
+      const halfH = boxH * 0.5;
+
+      const baseX = THREE.MathUtils.clamp(c.x, 8 + halfW, Math.max(8 + halfW, w - 8 - halfW));
+      const baseY = THREE.MathUtils.clamp(c.y, minY + halfH, Math.max(minY + halfH, maxY - halfH));
+
+      let placedX = baseX;
+      let placedY = baseY;
+      const stepY = boxH + gap;
+      const offsets = [
+        [0, 0],
+        [0, -stepY],
+        [0, stepY],
+        [0, -stepY * 2],
+        [0, stepY * 2],
+        [-22, -stepY],
+        [22, -stepY],
+        [-22, stepY],
+        [22, stepY],
+        [0, -stepY * 3],
+        [0, stepY * 3]
+      ];
+
+      for (let j = 0; j < offsets.length; j++) {
+        const tryX = THREE.MathUtils.clamp(baseX + offsets[j][0], 8 + halfW, Math.max(8 + halfW, w - 8 - halfW));
+        const tryY = THREE.MathUtils.clamp(baseY + offsets[j][1], minY + halfH, Math.max(minY + halfH, maxY - halfH));
+        let overlaps = false;
+        for (let k = 0; k < placedBoxes.length; k++) {
+          const b = placedBoxes[k];
+          if (
+            Math.abs(tryX - b.x) * 2 < boxW + b.w + gap &&
+            Math.abs(tryY - b.y) * 2 < boxH + b.h + gap
+          ) {
+            overlaps = true;
+            break;
+          }
+        }
+        if (!overlaps) {
+          placedX = tryX;
+          placedY = tryY;
+          break;
+        }
+      }
+
+      placedBoxes.push({ x: placedX, y: placedY, w: boxW, h: boxH });
+      const zIndex = c.isActive ? 28 : Math.max(8, 25 - i);
+      c.el.style.zIndex = String(zIndex);
+      c.el.style.transform = `translate3d(${Math.round(placedX)}px, ${Math.round(placedY)}px, 0) translate(-50%, -50%)`;
+      if (c.entry.pill) {
+        c.entry.pill.style.transform = `scale(${scale.toFixed(3)})`;
+      }
+    }
   }
 
   /**
@@ -2171,9 +2294,11 @@ class BwyIsland3DEngine {
    * @param {string} featuredId
    */
   syncLabelStates(visibleIds, activeId, featuredId) {
-    this.labelElements.forEach(({ el }, id) => {
+    this.labelElements.forEach((entry, id) => {
+      const { el } = entry;
       const isVisible = id === this.hubData.id || visibleIds.has(id);
-      el.style.opacity = isVisible ? '1' : '0.28';
+      el.style.opacity = '';
+      el.classList.toggle('is-dimmed', !isVisible);
       el.classList.toggle('is-active', id === activeId);
       el.classList.toggle('is-featured', id === featuredId);
     });

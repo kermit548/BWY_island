@@ -21,10 +21,12 @@
     BWY_SKY_ISLAND_LINK,
     getBwyLiveStatus,
     filterBwyZones,
+    doesBwyTargetMatchQuery,
     computeQuizRecommendation
   } = global.BWY_DATA;
 
 const STORAGE_KEY_TREASURES = 'bwy_learning_island_treasures_v1';
+const STORAGE_KEY_ONBOARDING = 'bwy_learning_island_onboarding_dismissed_v1';
 
 /**
  * 溫暖玩具木琴音效合成器 (Web Audio API，無須外部音檔)
@@ -83,18 +85,19 @@ class BwyLearningIslandApp {
     this.audio = new BwyToyAudio();
     this.selectedCategories = new Set();
     this.searchQuery = '';
-    this.activeTargetId = 'zone-sky-veggie-portal';
+    this.activeTargetId = BWY_CENTRAL_HUB.id;
     this.timeOrder = ['night', 'day', 'dusk', 'dawn'];
     this.timeIndex = 0;
 
     this.liveStatus = getBwyLiveStatus(new Date());
     this.collectedTreasures = this.loadCollectedTreasures();
-    this.quizAnswers = BWY_QUIZ_QUESTIONS.map(() => 0);
+    this.quizAnswers = BWY_QUIZ_QUESTIONS.map(() => null);
     this.globalClubRegionFilter = 'all';
     this.globalClubSearchQuery = '';
 
     this.cacheDom();
     this.initHeaderStatus();
+    this.initOnboardingBanner();
     this.syncHudOffset();
     this.renderThemeFilterOptions();
     this.renderDirectoryList();
@@ -130,6 +133,9 @@ class BwyLearningIslandApp {
       hudHeader: document.querySelector('.hud-header'),
       liveStatusBadge: document.getElementById('live-status-badge'),
       seasonBanner: document.getElementById('season-banner'),
+      onboardingBanner: document.getElementById('onboarding-banner'),
+      btnCloseOnboarding: document.getElementById('btn-close-onboarding'),
+      mobileOnboardingSubtitle: document.getElementById('mobile-onboarding-subtitle'),
       searchInput: document.getElementById('zone-search-input'),
       btnThemeFilter: document.getElementById('btn-theme-filter'),
       themeFilterLabel: document.getElementById('theme-filter-label'),
@@ -139,6 +145,7 @@ class BwyLearningIslandApp {
       btnToggleDirectory: document.getElementById('btn-toggle-directory'),
       btnCloseDirectory: document.getElementById('btn-close-directory'),
       detailDrawer: document.getElementById('detail-drawer'),
+      detailScrollBody: document.querySelector('#detail-drawer .detail-scroll-body'),
       btnCloseDetail: document.getElementById('btn-close-detail'),
       btnPrevZone: document.getElementById('btn-prev-zone'),
       btnNextZone: document.getElementById('btn-next-zone'),
@@ -160,6 +167,8 @@ class BwyLearningIslandApp {
       detailTimelineWrap: document.getElementById('detail-timeline-wrap'),
       detailTimeline: document.getElementById('detail-timeline'),
       detailHighlights: document.getElementById('detail-highlights'),
+      detailExtraLinksWrap: document.getElementById('detail-extra-links-wrap'),
+      coursesHeading: document.getElementById('courses-heading'),
       detailCourses: document.getElementById('detail-courses'),
       btnOpenGlobalClubs: document.getElementById('btn-open-global-clubs'),
       btnResetView: document.getElementById('btn-reset-view'),
@@ -211,10 +220,36 @@ class BwyLearningIslandApp {
     if (this.dom.liveStatusBadge) {
       this.dom.liveStatusBadge.textContent = this.liveStatus.statusBadge;
     }
+    const sloganLine = `${BWY_META.slogan} · ${this.liveStatus.seasonLabel}`;
     if (this.dom.seasonBanner) {
-      this.dom.seasonBanner.textContent = `${BWY_META.slogan} · ${this.liveStatus.seasonLabel}`;
+      this.dom.seasonBanner.textContent = sloganLine;
+    }
+    if (this.dom.mobileOnboardingSubtitle) {
+      this.dom.mobileOnboardingSubtitle.textContent = sloganLine;
     }
     this.updateTreasureCounterUI();
+  }
+
+  initOnboardingBanner() {
+    if (!this.dom.onboardingBanner) return;
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem(STORAGE_KEY_ONBOARDING) === '1';
+    } catch {
+      dismissed = false;
+    }
+    this.dom.onboardingBanner.hidden = dismissed;
+  }
+
+  dismissOnboardingBanner() {
+    if (!this.dom.onboardingBanner) return;
+    this.dom.onboardingBanner.hidden = true;
+    try {
+      localStorage.setItem(STORAGE_KEY_ONBOARDING, '1');
+    } catch {
+      // 忽略無痕模式寫入限制
+    }
+    this.syncHudOffset();
   }
 
   init3DEngine() {
@@ -340,7 +375,25 @@ class BwyLearningIslandApp {
     list.textContent = '';
 
     const filteredZones = filterBwyZones(this.selectedCategories, this.searchQuery);
-    const items = [BWY_CENTRAL_HUB, ...filteredZones];
+    const hasQuery = Boolean(this.searchQuery.trim());
+    const hasCategoryFilter = this.selectedCategories.size > 0 && !this.selectedCategories.has('all');
+
+    let includeHub = true;
+    if (hasCategoryFilter) {
+      includeHub = false;
+    } else if (hasQuery) {
+      const hubMatch = doesBwyTargetMatchQuery(BWY_CENTRAL_HUB, this.searchQuery);
+      includeHub = hubMatch.score >= 2 || (filteredZones.length === 0 && hubMatch.matched);
+    }
+
+    const items = includeHub ? [BWY_CENTRAL_HUB, ...filteredZones] : filteredZones;
+    if (items.length === 0) {
+      const emptyNote = document.createElement('p');
+      emptyNote.className = 'dir-empty-note';
+      emptyNote.textContent = '找不到符合條件的園區，試著清除搜尋字詞或切換主題篩選。';
+      list.appendChild(emptyNote);
+      return;
+    }
 
     items.forEach((item) => {
       const btn = document.createElement('button');
@@ -358,8 +411,17 @@ class BwyLearningIslandApp {
 
       const nameSpan = document.createElement('span');
       nameSpan.className = 'dir-item-name';
+
+      const codePill = document.createElement('span');
+      codePill.className = 'dir-code-pill';
+      codePill.textContent = item.code;
+
+      const nameText = document.createElement('span');
+      nameText.className = 'dir-name-text';
       const isFeatured = item.id === this.liveStatus.featuredZoneId;
-      nameSpan.textContent = `${item.code}｜${item.name}${isFeatured ? ' ★' : ''}`;
+      nameText.textContent = `${item.name}${isFeatured ? ' ★' : ''}`;
+
+      nameSpan.append(codePill, nameText);
 
       const subSpan = document.createElement('span');
       subSpan.className = 'dir-item-sub';
@@ -394,6 +456,9 @@ class BwyLearningIslandApp {
    * 渲染右側／底部「你在福青社都學什麼？」詳情抽屜
    */
   renderDetailPanel(target) {
+    if (this.dom.detailScrollBody) {
+      this.dom.detailScrollBody.scrollTop = 0;
+    }
     this.dom.detailCode.textContent = target.code;
     this.dom.detailCode.style.backgroundColor = target.color;
     this.dom.detailCategory.textContent = target.categoryLabel;
@@ -477,6 +542,34 @@ class BwyLearningIslandApp {
       this.dom.detailHighlights.appendChild(li);
     });
 
+    if (this.dom.detailExtraLinksWrap) {
+      this.dom.detailExtraLinksWrap.textContent = '';
+      const extraLinks = Array.isArray(target.extraLinks) ? target.extraLinks : [];
+      if (extraLinks.length > 0) {
+        extraLinks.forEach((entry) => {
+          if (!entry || !entry.url || !entry.label) return;
+          const link = document.createElement('a');
+          link.className = 'course-album-link';
+          link.href = entry.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = entry.label;
+          this.dom.detailExtraLinksWrap.appendChild(link);
+        });
+        this.dom.detailExtraLinksWrap.hidden = this.dom.detailExtraLinksWrap.childElementCount === 0;
+      } else {
+        this.dom.detailExtraLinksWrap.hidden = true;
+      }
+    }
+
+    if (this.dom.coursesHeading) {
+      this.dom.coursesHeading.textContent = target.isGlobalMarina
+        ? '🌏 全球據點與跨校交流'
+        : target.isSkyIslandPortal
+          ? '🗺️ 姊妹企劃與開發紀錄'
+          : '📸 清大福青歷年真實社課與活動相簿';
+    }
+
     // 歷年清大福青真實社課與公開相簿時間軸
     this.dom.detailCourses.textContent = '';
     (target.courses || []).forEach((course) => {
@@ -488,9 +581,12 @@ class BwyLearningIslandApp {
 
       const semBadge = document.createElement('span');
       semBadge.className = 'course-sem-badge';
-      semBadge.textContent = `${course.semester} 學期 · ${course.date}`;
+      const semRaw = String(course.semester || '').trim();
+      const semPrefix = /^\d{3}-[12]$/.test(semRaw) ? `${semRaw} 學期` : semRaw || '常設';
+      semBadge.textContent = course.date ? `${semPrefix} · ${course.date}` : semPrefix;
 
       const placeSpan = document.createElement('span');
+      placeSpan.className = 'course-place-pill';
       placeSpan.textContent = `📍 ${course.place}`;
 
       meta.append(semBadge, placeSpan);
@@ -747,9 +843,11 @@ class BwyLearningIslandApp {
       optList.className = 'quiz-options-list';
 
       q.options.forEach((opt, optIdx) => {
+        const isSelected = this.quizAnswers[qIdx] === optIdx;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `quiz-opt-btn${this.quizAnswers[qIdx] === optIdx ? ' is-selected' : ''}`;
+        btn.className = `quiz-opt-btn${isSelected ? ' is-selected' : ''}`;
+        btn.setAttribute('aria-pressed', String(isSelected));
         btn.textContent = opt.label;
         btn.addEventListener('click', () => {
           this.quizAnswers[qIdx] = optIdx;
@@ -763,7 +861,20 @@ class BwyLearningIslandApp {
       container.appendChild(block);
     });
 
-    // 即時計算推薦結果
+    const answeredCount = this.quizAnswers.filter((ans) => ans !== null && ans !== undefined).length;
+    if (answeredCount < BWY_QUIZ_QUESTIONS.length) {
+      const pendingCard = document.createElement('div');
+      pendingCard.className = 'quiz-pending-card';
+
+      const pHeading = document.createElement('p');
+      pHeading.className = 'quiz-pending-text';
+      pHeading.textContent = `請完成上方全部 3 道情境題，即可解鎖專屬園區推薦（目前進度：${answeredCount} / ${BWY_QUIZ_QUESTIONS.length}）。`;
+      pendingCard.appendChild(pHeading);
+      container.appendChild(pendingCard);
+      return;
+    }
+
+    // 全部作答完成後計算推薦結果
     const rec = computeQuizRecommendation(this.quizAnswers);
     const resultCard = document.createElement('div');
     resultCard.className = 'quiz-result-card';
@@ -1050,10 +1161,24 @@ class BwyLearningIslandApp {
       new ResizeObserver(() => this.syncHudOffset()).observe(this.dom.hudHeader);
     }
 
-    // 左側目錄抽屜開關
+    // 新手引導橫幅關閉
+    if (this.dom.btnCloseOnboarding) {
+      this.dom.btnCloseOnboarding.addEventListener('click', () => {
+        this.audio.playSelect();
+        this.dismissOnboardingBanner();
+      });
+    }
+
+    // 左側目錄抽屜開關（手機重新開啟時自動回頂部）
     this.dom.btnToggleDirectory.addEventListener('click', () => {
       const collapsed = this.dom.directoryDrawer.classList.toggle('is-collapsed');
       this.dom.btnToggleDirectory.setAttribute('aria-expanded', String(!collapsed));
+      if (!collapsed && window.innerWidth <= 960 && this.dom.directoryList) {
+        this.dom.directoryList.scrollTop = 0;
+        requestAnimationFrame(() => {
+          if (this.dom.directoryList) this.dom.directoryList.scrollTop = 0;
+        });
+      }
     });
 
     this.dom.btnCloseDirectory.addEventListener('click', () => {
@@ -1061,10 +1186,99 @@ class BwyLearningIslandApp {
       this.dom.btnToggleDirectory.setAttribute('aria-expanded', 'false');
     });
 
-    // 右側詳情抽屜收合與上下區切換
-    this.dom.btnCloseDetail.addEventListener('click', () => {
+    // 右側／手機底部詳情抽屜收合、下拉關閉手勢與上下區切換
+    const closeDetailDrawer = ({ resetMobileOverview = true } = {}) => {
+      if (!this.dom.detailDrawer) return;
       this.dom.detailDrawer.classList.remove('is-open');
+      this.dom.detailDrawer.style.transform = '';
+      this.dom.detailDrawer.style.transition = '';
+      if (resetMobileOverview && window.innerWidth <= 960 && this.engine3D) {
+        this.engine3D.resetOverview();
+        if (this.dom.btnFollowTrain) {
+          this.dom.btnFollowTrain.setAttribute('aria-pressed', 'false');
+        }
+        if (this.dom.labelsLayer) {
+          this.dom.labelsLayer.hidden = false;
+        }
+        this.syncFilterStateTo3D();
+      }
+    };
+
+    this.dom.btnCloseDetail.addEventListener('click', () => {
+      closeDetailDrawer({ resetMobileOverview: true });
     });
+
+    if (this.dom.detailDrawer) {
+      let swipeStartY = 0;
+      let swipeStartX = 0;
+      let swipeDeltaY = 0;
+      let canSwipeDismiss = false;
+      let isSwipingDrawer = false;
+
+      this.dom.detailDrawer.addEventListener(
+        'touchstart',
+        (e) => {
+          if (window.innerWidth > 960 || !this.dom.detailDrawer.classList.contains('is-open')) return;
+          if (!e.touches || e.touches.length !== 1) return;
+          const touch = e.touches[0];
+          swipeStartX = touch.clientX;
+          swipeStartY = touch.clientY;
+          swipeDeltaY = 0;
+          isSwipingDrawer = false;
+          const inTopbar = Boolean(e.target.closest('.detail-topbar'));
+          const scrollAtTop = !this.dom.detailScrollBody || this.dom.detailScrollBody.scrollTop <= 2;
+          canSwipeDismiss = inTopbar || scrollAtTop;
+        },
+        { passive: true }
+      );
+
+      this.dom.detailDrawer.addEventListener(
+        'touchmove',
+        (e) => {
+          if (!canSwipeDismiss || window.innerWidth > 960 || !this.dom.detailDrawer.classList.contains('is-open')) {
+            return;
+          }
+          if (!e.touches || e.touches.length !== 1) return;
+          const touch = e.touches[0];
+          const dy = touch.clientY - swipeStartY;
+          const dx = Math.abs(touch.clientX - swipeStartX);
+          if (!isSwipingDrawer) {
+            if (dy > 10 && dy > dx * 1.25) {
+              isSwipingDrawer = true;
+              this.dom.detailDrawer.style.transition = 'none';
+            } else if (dy < -6 || dx > 12) {
+              canSwipeDismiss = false;
+              return;
+            }
+          }
+          if (isSwipingDrawer) {
+            e.preventDefault();
+            swipeDeltaY = Math.max(0, Math.min(dy, 260));
+            this.dom.detailDrawer.style.transform = `translateY(${Math.round(swipeDeltaY)}px)`;
+          }
+        },
+        { passive: false }
+      );
+
+      const finishDrawerSwipe = () => {
+        if (!isSwipingDrawer) {
+          canSwipeDismiss = false;
+          return;
+        }
+        const shouldClose = swipeDeltaY >= 68;
+        isSwipingDrawer = false;
+        canSwipeDismiss = false;
+        this.dom.detailDrawer.style.transition = '';
+        this.dom.detailDrawer.style.transform = '';
+        if (shouldClose) {
+          closeDetailDrawer({ resetMobileOverview: true });
+        }
+        swipeDeltaY = 0;
+      };
+
+      this.dom.detailDrawer.addEventListener('touchend', finishDrawerSwipe, { passive: true });
+      this.dom.detailDrawer.addEventListener('touchcancel', finishDrawerSwipe, { passive: true });
+    }
 
     this.dom.btnPrevZone.addEventListener('click', () => this.stepTarget(-1));
     this.dom.btnNextZone.addEventListener('click', () => this.stepTarget(1));
@@ -1154,7 +1368,16 @@ class BwyLearningIslandApp {
       this.engine3D.animated.followTrain = nextState;
       this.dom.btnFollowTrain.setAttribute('aria-pressed', String(nextState));
       if (nextState) {
+        if (window.innerWidth <= 960 && this.dom.detailDrawer?.classList.contains('is-open')) {
+          this.dom.detailDrawer.classList.remove('is-open');
+        }
         this.showToast('🚂 已登上福青希望遊園小火車！拖曳畫面或點擊任一園區即可下車。');
+      } else {
+        this.engine3D.resetOverview();
+        if (this.dom.labelsLayer) {
+          this.dom.labelsLayer.hidden = false;
+        }
+        this.syncFilterStateTo3D();
       }
     });
 

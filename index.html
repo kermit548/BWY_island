@@ -28,7 +28,7 @@
   <header class="hud-header" role="banner">
     <div class="hud-top-row">
       <div class="brand-group">
-        <button type="button" id="btn-toggle-directory" class="icon-btn menu-map-btn" aria-expanded="true" aria-controls="directory-drawer" title="展開或收合樂園地圖目錄">
+        <button type="button" id="btn-toggle-directory" class="icon-btn menu-map-btn hud-btn-entry" aria-expanded="true" aria-controls="directory-drawer" title="展開或收合樂園地圖目錄">
           <span aria-hidden="true">☰</span>
           <span class="menu-map-text">🗺️ 地圖</span>
         </button>
@@ -44,38 +44,50 @@
           <span>適合我的活動</span>
         </button>
         <div class="hud-actions-scroll">
-          <button type="button" id="btn-reset-view" class="hud-btn" title="重置為全島鳥瞰視角">
+          <button type="button" id="btn-reset-view" class="hud-btn hud-btn-secondary" title="重置為全島鳥瞰視角">
             <span aria-hidden="true">🗺️</span>
             <span>全島鳥瞰</span>
           </button>
-          <button type="button" id="btn-open-treasures" class="hud-btn" title="開啟 12 處福青溫暖彩蛋尋寶圖鑑">
+          <button type="button" id="btn-open-treasures" class="hud-btn hud-btn-secondary" title="開啟 12 處福青溫暖彩蛋尋寶圖鑑">
             <span aria-hidden="true">🎁</span>
             <span id="treasure-counter-label">尋寶 (0/12)</span>
           </button>
-          <button type="button" id="btn-mobile-more" class="hud-btn mobile-only" aria-haspopup="true" aria-expanded="false" aria-controls="hud-more-group" title="顯示更多設定與說明">
+          <button type="button" id="btn-mobile-more" class="hud-btn hud-btn-secondary mobile-only" aria-haspopup="true" aria-expanded="false" aria-controls="hud-more-group" title="顯示更多設定與說明">
             <span aria-hidden="true">⋯</span>
             <span>更多</span>
           </button>
         </div>
         <div id="hud-more-group" class="hud-more-group">
-          <button type="button" id="btn-cycle-time" class="hud-btn" title="切換星光煙火夜、暖陽日、黃昏燈、晨曦光四時段光影">
+          <button type="button" id="btn-cycle-time" class="hud-btn hud-btn-secondary" title="切換星光煙火夜、暖陽日、黃昏燈、晨曦光四時段光影">
             <span id="time-icon" aria-hidden="true">🎆</span>
             <span id="time-label">星光煙火夜</span>
           </button>
-          <button type="button" id="btn-toggle-audio" class="hud-btn" aria-pressed="true" title="開關溫暖木琴互動音效">
+          <button type="button" id="btn-toggle-audio" class="hud-btn hud-btn-secondary" aria-pressed="true" title="開關溫暖木琴互動音效">
             <span id="audio-icon" aria-hidden="true">🔔</span>
             <span class="btn-text-more">音效</span>
           </button>
-          <button type="button" id="btn-open-about" class="hud-btn" title="關於清大福青社與四大願景">
+          <button type="button" id="btn-open-about" class="hud-btn hud-btn-secondary" title="關於清大福青社與四大願景">
             <span aria-hidden="true">📖</span>
             <span class="btn-text-more">四大願景</span>
           </button>
-          <button type="button" id="btn-open-global-clubs" class="hud-btn" title="飛往遊艇碼頭並查看全球 61 所福智青年社一覽表">
+          <button type="button" id="btn-open-global-clubs" class="hud-btn hud-btn-secondary" title="飛往遊艇碼頭並查看全球 61 所福智青年社一覽表">
             <span aria-hidden="true">⛵</span>
             <span>全球福青社 (61)</span>
           </button>
         </div>
       </div>
+    </div>
+
+    <div id="onboarding-banner" class="onboarding-banner" role="region" aria-label="探索導引">
+      <div class="onboarding-copy">
+        <p class="onboarding-text-desktop">第一次來？先點「適合我的活動」做 30 秒測驗，或從左側清單挑一個園區逛逛。</p>
+        <div class="onboarding-text-mobile">
+          <p class="onboarding-main-line">第一次來？點「適合我的活動」，或從地圖挑園區逛逛。</p>
+          <p id="mobile-onboarding-subtitle" class="onboarding-sub-line"></p>
+          <p class="onboarding-routine-line">每週三 18:30 共餐 · 19:00 社課</p>
+        </div>
+      </div>
+      <button type="button" id="btn-close-onboarding" class="icon-btn onboarding-close-btn" aria-label="關閉探索導引" title="關閉探索導引">✕</button>
     </div>
   </header>
 
@@ -90,10 +102,10 @@
         <span>🖱️ 拖曳旋轉 · 滾輪縮放 · 點擊建築或彩蛋探索</span>
       </div>
       <div class="quick-tour-group">
-        <button type="button" id="btn-follow-train" class="mini-pill-btn" aria-pressed="false" title="搭乘福青希望小火車環島導覽">
+        <button type="button" id="btn-follow-train" class="mini-pill-btn mini-pill-secondary" aria-pressed="false" title="搭乘福青希望小火車環島導覽">
           🚂 搭乘遊園小火車
         </button>
-        <button type="button" id="btn-random-zone" class="mini-pill-btn" title="隨機飛往一個主題學習園區">
+        <button type="button" id="btn-random-zone" class="mini-pill-btn mini-pill-secondary" title="隨機飛往一個主題學習園區">
           🎲 隨機逛一區
         </button>
       </div>
@@ -153,6 +165,7 @@
   <!-- 右側／底部「你在福青社都學什麼？」詳情面板 (<aside>) -->
   <aside id="detail-drawer" class="detail-drawer" aria-label="園區學習主軸與歷年社課詳情" aria-live="polite">
     <div class="detail-topbar">
+      <div class="detail-drag-handle" aria-hidden="true"></div>
       <div class="detail-nav-btns">
         <button type="button" id="btn-prev-zone" class="nav-step-btn" title="上一個園區">◀ 上一區</button>
         <button type="button" id="btn-next-zone" class="nav-step-btn" title="下一個園區">下一區 ▶</button>
@@ -202,7 +215,21 @@
           <ol id="detail-timeline" class="story-timeline-list" role="list"></ol>
         </div>
         <ul id="detail-highlights" class="highlights-list"></ul>
+        <div id="detail-extra-links-wrap" class="detail-extra-links-wrap" hidden></div>
       </section>
+
+      <div class="detail-messenger-cta">
+        <a
+          id="detail-messenger-link"
+          class="detail-messenger-btn"
+          href="https://m.me/blisswisdom.nthu"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span aria-hidden="true">💬</span>
+          <span>私訊小編了解更多</span>
+        </a>
+      </div>
 
       <!-- 清大福青歷年真實社課與公開相簿 (113-1 ~ 115-1) -->
       <section class="detail-section" aria-labelledby="courses-heading">

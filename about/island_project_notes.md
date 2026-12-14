@@ -1,6 +1,6 @@
 # 清大福青社學習主軸探索樂園（你在福青社都學什麼？）：3D 互動微縮專案紀錄 (island_project_notes.md)
 
-最後更新時間：2026-12-14 03:20 ｜ 目前狀態：已完成 #24（修正 HUB／Z03／Z07 相簿連結錯置並補入 2025/03/22 春季淨灘相簿，連同 #21～#23 一起完成驗證、準備 commit／push／部署）
+最後更新時間：2026-12-14 11:42 ｜ 目前狀態：Stage 25 實作完成並已通過雙端驗證（尚未 commit / push / 部署，待使用者確認 diff）
 
 ---
 
@@ -15,8 +15,8 @@
 | **空間比喻模型** | 06 主題遊樂園（中央福青熱氣球廣場 × 主題微縮園區） |
 | **前端技術棧** | 原生 ES Modules + Three.js 0.170.0 CDN importmap |
 | **主入口檔案** | `index.html` |
-| **最新完成階段** | #24 Stage 24：修正 HUB、Z03、Z07 相簿錯置，補入 113-2 `03/22` 春季淨灘相簿（`SrYG47kLf1gCEwEo9`），連同 #21～#23 一併 commit／push／部署 Cloudflare |
-| **接手下一步指引** | 本階段已定案並執行 GitHub push 與 Cloudflare Workers (`bwy-island`) 部署；後續若有 P1 其餘園區文案或新學期相簿可再接續更新 |
+| **最新完成階段** | #25 Stage 25（工作區待使用者檢視 `git diff` 後核准 commit / push 至 GitHub `main` 與部署至 Cloudflare Workers `https://bwy-island.u940105.workers.dev`；Stage 19+20 commit `b14c6c9`、Stage 21–24 commit `be08cb6`） |
+| **接手下一步指引** | 等待使用者檢視 Stage 25 diff 並指示後執行 `git commit`、`git push` 與 Cloudflare Workers 部署（工作區無其他待辦項目） |
 
 ---
 
@@ -24,7 +24,7 @@
 
 | 階段編號 | 項目名稱 | 預計執行內容 | 狀態 |
 | :--- | :--- | :--- | :--- |
-| 無 | 本階段修改項目皆已全數結案 | 已完成 #21（115-1 相簿同步）、#22（Z05 SEE Learning 文案與外連）、#23（合併課程拆卡）與 #24（HUB／Z03／Z07 相簿修正與 03/22 淨灘相簿補入）並同步 commit、push 與部署。 | ✅ 無待辦 |
+| - | 目前無待辦事項 | Stage 25 全數項目（含 `.course-album-link` 深色對比度 `#c4492d` 修正）皆已實作與驗證完成 | ✅ 已清空 |
 
 ---
 
@@ -56,3 +56,4 @@
 | 22 | Stage 22<br>更新 Z05 情緒氣象觀測屋定稿文案、三個練習方向條列與「認識 SEE Learning」外連按鈕 | 1. 於 `assets/island/island-data.js` Z05（`zone-emotion-weather`）逐字填入定稿 `whyTitle`（情緒像天氣，先看懂，再決定怎麼出門）、4 段 `whyWeLearn`、`whyDirectionsTitle`＋3 項 `whyDirections` 條列與 `whyLink`（`認識 SEE Learning` 指向 `https://www.lizenfdt.org/page_list.php?cid=39&page=1`）；2. 於 `index.html`、`assets/island/island-app.js` 與 `assets/island/island.css` 擴充 `#detail-directions-wrap` 與 `#detail-why-link-wrap`（外連按鈕沿用 `.course-album-link` 樣式與 `target="_blank" rel="noopener noreferrer"`），非 Z05 園區自動隱藏；3. 通過外連 HTTP 檢驗與 Playwright 桌機（1440×900 日／夜）、手機（390×844、360×780）版面及觸控、對比檢查（工作區未 commit，與 Stage 21 相簿異動並存）。 | 使用者同意以下 Z05 文案，請更新 Z05 情緒氣象觀測屋資訊卡，逐字採用，不要改寫。沿用 Stage 19 的 whyTitle／whyWeLearn 結構；三個練習方向以條列呈現於內文後。內文末尾加一個外連按鈕或連結，文字「認識 SEE Learning」，指向 https://www.lizenfdt.org/page_list.php?cid=39&page=1 ，target="_blank" rel="noopener noreferrer"，樣式沿用既有相簿連結按鈕。完成後做桌機與手機及可及性檢查，回報修改檔案、diff 摘要、測試結果。不要 commit、不要 push、不要部署（工作區已有步驟 4 相簿更新未 commit，本次異動與其並存，回報時分開說明）。 |
 | 23 | Stage 23<br>依五學期 CSV 分離 Z05／Z08／Z01 多堂合併社課卡與補齊獨立相簿連結 | 1. 依 `nthu-bwy\社課資料`（`113-1`～`115-1`）盤點並分離 `assets/island/island-data.js` 內多堂合併成單一資訊卡之活動：（a）Z05 將 3 筆雙週合併卡（114-2 03/04＆03/18、114-1 10/01＆10/08、113-2 03/05＆03/26）拆為 6 筆獨立卡片並補齊第 2 場相簿（`utR4Y21nCQDKPxW28`、`GHzaiyn64AcbERyw9`、`WBn96TUuhyPHsYQG6`）；（b）Z08 將 `113-1 ~ 115-1` 跨學期《期中期末關懷得來速》合併卡拆為各學期獨立場次（補齊 113-2 05/28、05/21、04/09 與 113-1 12/11、10/23 獨立相簿及 114-1 10/22），並將 `113-1 & 114-1` 《福青 Fun 心二日營》拆為獨立年份（移除誤掛之 `113-1 09/01` 相簿，將 `XEDL64RXvCThVV8J8` 還原至 Z02 `113-1 09/01 「心靈種子」歡迎新芽`）；（c）Z01 `114-1 11/19` 移除因颱風取消之「＆ 運動會擺攤」併記；2. 逐筆驗證新增／調整相簿連結皆回傳 HTTP 200，並通過 Playwright 桌機（1440×900）與手機（390×844）渲染、排序與零溢位驗證。 | 我在重新檢核的時候，注意到有些課程活動你是把兩堂課合併寫在一起(圖)，但是只給了一個相簿連結，這樣就缺少另一堂課的照片了，請根據 "H:\我的雲端硬碟\Document\Antigravity2\環境設定\nthu-bwy\社課資料" 內檔案分離被多堂合併成一塊的社課資料 |
 | 24 | Stage 24<br>修正 HUB／Z03／Z07 相簿錯置與補入 2025/03/22 淨灘相簿，並提交推送與部署 | 1. 核對後保留 Z03 `114-1 09/20 (六)`《手護海洋，淨一份心》並移除誤掛之社博相簿（`UFpzmQWb22VkTgNs5`），同時於 Z03 補入 `113-2 03/22 (六)`《手護海洋，淨一份心》春季淨灘行動及對應相簿 `https://photos.app.goo.gl/SrYG47kLf1gCEwEo9`；2. 修正 Z07 `113-2 05/14`《與你蔬說心語》相簿為 `https://photos.app.goo.gl/xXbyz4feTVDH9omz5`，移除 Z07 `113-1 12/14` 攝影課誤掛之期初大會相簿；3. 移除 HUB `113-2 02/23` 幹訓誤掛之 `02/26` 相簿，並補入 `113-2 02/26 (三)`《一起做社團評鑑｜知往鑑來 一起做總結》與 `https://photos.app.goo.gl/TZhR8HbVv9At81FM9`；4. 完成 Playwright 全區驗證後執行 `git commit`、 `git push` 至 GitHub (`kermit548/BWY_island`) 並使用 Wrangler 部署至 Cloudflare Workers (`bwy-island`)。 | 114-1 09/20 日期是不是誤植，應該是 2025/03/22 https://photos.app.goo.gl/SrYG47kLf1gCEwEo9<br>請一併修正，直接一起 git commit、 git push 並部署 |
+| 25 | Stage 25<br>一階段版面修改：`.course-album-link` 深色修正、預設展開 HUB、私訊小編 CTA、測驗未預選、3D 標籤縮放錯開、首頁可關閉引導文案、手機手勢與導覽優化 | 1. `.course-album-link` 全面改為 `#c4492d` 達 WCAG AA 4.5:1；2. 桌機預設展開 `HUB`；3. 各站資訊卡加入「私訊小編了解更多」外連按鈕（`https://m.me/blisswisdom.nthu`），切換園區捲動歸零；4. 測驗預設未選、答滿 3 題才顯示推薦結果；5. 實景 3D 標籤移除代號並依攝影機距離縮放及錯開重疊，`.is-dimmed` 維持可讀對比且全保留可點；6. 新增可關閉並記憶於 `localStorage` 之桌機／手機雙版引導橫幅（含副標與週三共餐社課時間），並降階次要工具按鈕視覺權重；7. 手機支援下拉關閉資訊卡，關閉面板及小火車停車均自動回全景、恢復標籤顯示，重開地圖抽屜回頂部，搜尋優先比對標題與標籤；8. 左側清單縮小代號、摘要完整呈現不截斷；手機維持 pill 不換行與測驗標題平衡斷行；9. `Z03`/`Z05` 改學期日期格式、`Z09`/`Z10` 改「常設」、Z07 補 GCM/MIT 粉專按鈕，並正名 Z09／Z10 相簿區標題。 | 執行一階段版面修改計劃（Stage 25），逐項 0–16 |
