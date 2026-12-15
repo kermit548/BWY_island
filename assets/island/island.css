@@ -1160,6 +1160,42 @@ html[data-theme="night"] .story-timeline-list li::before {
   background: #a6381e;
 }
 
+.courses-earlier-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.courses-earlier-wrap[hidden] {
+  display: none;
+}
+
+.courses-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--panel-border);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.courses-toggle-btn:hover {
+  border-color: var(--accent-coral-dark);
+}
+
+.courses-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent-coral-dark);
+  outline-offset: 2px;
+}
+
 /* Z09 遊艇碼頭「全球福智青年社一覽表」與 Z10「天空之城蔬食浮島連動」專屬樣式 */
 .special-section-header {
   display: flex;

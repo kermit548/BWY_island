@@ -145,6 +145,53 @@ const BWY_CENTRAL_HUB = {
       title: '福青社團幹訓：逗陣學起來',
       place: '清大蒙民偉樓 101',
       summary: '代人著想、觀功念恩養成訓練，掌握撰寫企劃書的黃金法則與跨校交流。'
+    },
+    {
+      semester: '112-2',
+      date: '05/29 (三)',
+      title: '歡樂回顧夜：精彩一學期總結',
+      place: '清大活中 207',
+      summary: '112-2 學期期末大會，一起回顧這學期的精彩瞬間，在放鬆交流中迎接新的開始。',
+      albumUrl: 'https://photos.app.goo.gl/yKjEcJfXs26CfJHx8'
+    },
+    {
+      semester: '112-2',
+      date: '03/27 (三)',
+      title: '「社團探險家」：一起做社團評鑑',
+      place: '清大化工館 421 教室',
+      summary: '112-2 學期社團評鑑準備與紀錄整理，回顧並書寫社團的點滴故事。',
+      albumUrl: 'https://photos.app.goo.gl/28odfcYJcN1goRhw8'
+    },
+    {
+      semester: '112-2',
+      date: '02/21 (三)',
+      title: '期初大會：期初齊出，出齊出奇',
+      place: '國立清華大學',
+      summary: '112-2 學期期初大會，邀請久違的夥伴相聚見面、開啟新學期。',
+      albumUrl: 'https://photos.app.goo.gl/KcjZXbGtyjbiCnZu7'
+    },
+    {
+      semester: '112-1',
+      date: '12/13 (三)',
+      title: '乘風破浪的福青們（期末大會）',
+      place: '國立清華大學',
+      summary: '112-1 學期期末大會與各組總結。'
+    },
+    {
+      semester: '112-1',
+      date: '09/14 (四)',
+      title: '社團博覽會',
+      place: '國立清華大學',
+      summary: '112-1 學期社團博覽會活動紀錄。',
+      albumUrl: 'https://photos.app.goo.gl/RhVoSE2YfGHpZqFTA'
+    },
+    {
+      semester: '112-1',
+      date: '09/13 (三)',
+      title: '歡迎來到福青之社｜期初大會',
+      place: '國立清華大學',
+      summary: '112-1 學期期初大會，與大家在溫馨與歡樂的時刻中相聚。',
+      albumUrl: 'https://photos.app.goo.gl/29AtBdNA71RV5fjGA'
     }
   ]
 };
@@ -265,6 +312,46 @@ const BWY_ZONES = [
         place: '清大蒙民偉樓 207',
         summary: '與大道茶文化協會合辦，享用有機蔬食晚餐並親手製作外面學不到的晶透「映心凍」。',
         albumUrl: 'https://photos.app.goo.gl/1gyCW7dJ4f9RH1wa7'
+      },
+      {
+        semester: '112-1',
+        date: '12/06 (三)',
+        title: 'We are 蔬勾以捏！蔬食電影院《愛上有機男》',
+        place: '國立清華大學',
+        summary: '蔬食月總結活動，透過蔬食餐點與電影《愛上有機男》放鬆欣賞蔬食的多元魅力。',
+        albumUrl: 'https://photos.app.goo.gl/66pPVib1kbhFaUPQA'
+      },
+      {
+        semester: '112-1',
+        date: '11/29 (三)',
+        title: '叮咚！今晚我想來點蔬食！Peace 晚餐之約',
+        place: '國立清華大學',
+        summary: '蔬食月理念分享與討論，搭配校內禾豐蔬食餐點一起體驗蔬食的美好。',
+        albumUrl: 'https://photos.app.goo.gl/VSpFwy2vdqyhDa237'
+      },
+      {
+        semester: '112-1',
+        date: '11/22 (三)',
+        title: '我愛蔬 Panda!',
+        place: '國立清華大學',
+        summary: '蔬食月活動，品嚐素漢堡與清新飲品，體驗健康無負擔的蔬食風味。',
+        albumUrl: 'https://photos.app.goo.gl/6h32nUEmMxNjSj3z7'
+      },
+      {
+        semester: '112-1',
+        date: '11/15 (三)',
+        title: '特蔬任務 Online（校慶運動會擺攤）',
+        place: '國立清華大學',
+        summary: '112-1 學期蔬食月校慶運動會蔬食擺攤活動。',
+        albumUrl: 'https://photos.app.goo.gl/ZdgPsCDkB6LHmXUE8'
+      },
+      {
+        semester: '112-1',
+        date: '11/08 (三)',
+        title: '特蔬任務 Ready Go! 蔬食推廣＆擺攤籌備',
+        place: '清大化工館 R621',
+        summary: '啟動 112-1 學期蔬食月理念分享與校慶運動會擺攤籌備。',
+        albumUrl: 'https://photos.app.goo.gl/6NWMMRnyRpiXh8YVA'
       }
     ]
   },
@@ -587,6 +674,54 @@ const BWY_ZONES = [
         place: '清大蒙民偉樓 207',
         summary: '透過小遊戲、討論與靜心練習體驗專注力的魔法，學會更穩定地面對生活挑戰，並與夥伴交流成長。',
         albumUrl: 'https://photos.app.goo.gl/7i1NyLJF6etrBdMk6'
+      },
+      {
+        semester: '112-2',
+        date: '03/20 (三)',
+        title: 'SEL 課程三｜正念幸福力 part3：給自己一個溫暖的空間',
+        place: '清大水木展演廳',
+        summary: '112-2 學期人際參與（SEL）課程紀錄。',
+        albumUrl: 'https://photos.app.goo.gl/G9pBi1XFX1KBxaqV9'
+      },
+      {
+        semester: '112-2',
+        date: '03/13 (三)',
+        title: 'SEL 課程二｜正念幸福力 part2：傾聽內心的聲音',
+        place: '清大水木展演廳',
+        summary: '從五感出發探索身體知覺與復原力，練習接納不完美的自己並回到「Ok Zone」。',
+        albumUrl: 'https://photos.app.goo.gl/uB7uzHigsffTr3PN7'
+      },
+      {
+        semester: '112-2',
+        date: '03/06 (三)',
+        title: 'SEL 課程一｜正念幸福力 part1：改造焦慮大腦',
+        place: '清大水木展演廳',
+        summary: '從人際覺知出發，透過踏進踏出、仁慈圖畫、嬉中有戲等活動提升人際覺察。',
+        albumUrl: 'https://photos.app.goo.gl/a8VDVAFjxr2UwHnt8'
+      },
+      {
+        semester: '112-1',
+        date: '10/25 (三)',
+        title: '正念幸福力 part3｜給自己一個溫暖的空間，學習自我照顧',
+        place: '國立清華大學',
+        summary: 'SEL 個人參與課程，練習自我照顧與創造和諧的人際關係。',
+        albumUrl: 'https://photos.app.goo.gl/nQ9RoJLkAcsjuFc98'
+      },
+      {
+        semester: '112-1',
+        date: '10/18 (三)',
+        title: '正念幸福力 part2｜傾聽內心的聲音，接受不完美的自己',
+        place: '國立清華大學',
+        summary: 'SEL 個人慈悲課程，練習好好照顧自己與他人並建立積極的人際關係。',
+        albumUrl: 'https://photos.app.goo.gl/M92XNitEG93TKpjJA'
+      },
+      {
+        semester: '112-1',
+        date: '10/11 (三)',
+        title: '正念幸福力 part1｜改造焦慮大腦，從當下一念開始',
+        place: '國立清華大學',
+        summary: 'SEL 個人覺知課程，透過覺知體驗與情緒探索更了解自己。',
+        albumUrl: 'https://photos.app.goo.gl/dd8ZKEXCCkmGkznT7'
       }
     ]
   },
@@ -666,6 +801,61 @@ const BWY_ZONES = [
         place: '清大小吃部',
         summary: '今天不是算數學題或寫實驗報告，今天的作業是一句簡單的「謝謝」，寄給曾為你點亮方向的引路人。',
         albumUrl: 'https://photos.app.goo.gl/Ez4k6hf3Zen2A3gc6'
+      },
+      {
+        semester: '112-2',
+        date: '05/08 (三)',
+        title: '母親節擺攤｜讓愛傳出去、愛在蔓延時',
+        place: '清大活中 207 / 小吃部',
+        summary: '於小吃部進行母親節感恩卡片擺攤，並邀請同學參與大專營說明會。',
+        albumUrl: 'https://photos.app.goo.gl/xkk3MurHixRW4CMX6'
+      },
+      {
+        semester: '112-2',
+        date: '05/01 (三)',
+        title: '愛的小天使：母親節卡傳暨大專營宣傳籌備會',
+        place: '清大水木展演廳',
+        summary: '籌備母親節卡片傳恩情活動，練習把對家人的感謝化成行動。',
+        albumUrl: 'https://photos.app.goo.gl/YEW4gxjTE19xfWFLA'
+      },
+      {
+        semester: '112-2',
+        date: '04/24 (三)',
+        title: '感恩的季節｜幸福釀造所（感恩手作）',
+        place: '國立清華大學',
+        summary: '透過感恩手作將對身邊人的祝福與心意珍藏並分享。',
+        albumUrl: 'https://photos.app.goo.gl/46WfmYySgYfLSXLWA'
+      },
+      {
+        semester: '112-2',
+        date: '04/17 (三)',
+        title: '感恩的季節｜品嚐幸福',
+        place: '國立清華大學',
+        summary: '112-2 學期感恩的季節系列活動「念恩前行」。',
+        albumUrl: 'https://photos.app.goo.gl/tenWJ3KNgZERWVrUA'
+      },
+      {
+        semester: '112-1',
+        date: '10/04 (三)',
+        title: '感恩的味道滿庭飄香（擺攤總結）',
+        place: '國立清華大學',
+        summary: '112-1 學期教師節擺攤總結活動。'
+      },
+      {
+        semester: '112-1',
+        date: '09/27 (三)',
+        title: '教師節卡片傳恩情',
+        place: '校本部小吃部',
+        summary: '9/25–26 與 9/27 教師節卡片擺攤，邀請同學寫下感恩小卡將祝福送給老師。',
+        albumUrl: 'https://photos.app.goo.gl/WFANsaY3pZ2eLxoY6'
+      },
+      {
+        semester: '112-1',
+        date: '09/20 (三)',
+        title: '感恩老師 GOGOGO!（擺攤籌備）',
+        place: '國立清華大學',
+        summary: '進行謝師行動與教師節卡片擺攤共識籌備。',
+        albumUrl: 'https://photos.app.goo.gl/jHGojGtkjHsehbJc8'
       }
     ]
   },
@@ -908,6 +1098,61 @@ const BWY_ZONES = [
         title: '福青 Fun 心二日營',
         place: '苗栗熊月山莊',
         summary: '113-1 學期 10 月 5 日聯合社課，前往苗栗熊月山莊舉行大專營保溫與招生二日營。'
+      },
+      {
+        semester: '112-2',
+        date: '06/05 (三)',
+        title: '期末關懷｜幸福時光',
+        place: '國立清華大學',
+        summary: '112-2 學期清大與交大期末考前之期末關懷活動。',
+        albumUrl: 'https://photos.app.goo.gl/N9FsujjkMgZuSPWW6'
+      },
+      {
+        semester: '112-2',
+        date: '05/22 (三)',
+        title: '陳良基前部長演講：陪伴太太走過憂鬱症',
+        place: '交大工四館合勤講堂',
+        summary: '交大福青社主辦之專題講座，邀請前科技部長陳良基分享陪伴妻子走過憂鬱症的生命歷程。'
+      },
+      {
+        semester: '112-2',
+        date: '05/15 (三)',
+        title: '大專營說明會',
+        place: '清大水木展演廳',
+        summary: '112-2 學期大專青年生命成長營說明會。',
+        albumUrl: 'https://photos.app.goo.gl/UNWqFzop4hbvGupJ9'
+      },
+      {
+        semester: '112-2',
+        date: '04/10 (三)',
+        title: '期中關懷｜元氣加油站',
+        place: '國立清華大學',
+        summary: '112-2 學期期中考週關懷活動。',
+        albumUrl: 'https://photos.app.goo.gl/RBErkBCtuqxM7rkc9'
+      },
+      {
+        semester: '112-1',
+        date: '12/27 (三)',
+        title: '幸福充電站 Part 2｜期末關懷',
+        place: '國立清華大學',
+        summary: '期末考前準備胡椒餅、水果杏仁豆腐、泡菜鍋與韓式煎餅，搭配桌遊與吉他唱歌陪伴大家放鬆紓壓。',
+        albumUrl: 'https://photos.app.goo.gl/b3aXJCZXfPVPLaju8'
+      },
+      {
+        semester: '112-1',
+        date: '12/20 (三)',
+        title: '幸福充電站｜期末關懷',
+        place: '國立清華大學',
+        summary: '112-1 學期期末關懷活動。',
+        albumUrl: 'https://photos.app.goo.gl/iVuabd3C8z8fagj47'
+      },
+      {
+        semester: '112-1',
+        date: '11/01 (三)',
+        title: '心靈中繼站｜期中關懷',
+        place: '國立清華大學',
+        summary: '期中考週準備胡椒餅、豆花、披薩與桌遊，邀同學在忙碌中短暫放鬆休息。',
+        albumUrl: 'https://photos.app.goo.gl/2HxjyPRsbfrtAH8b6'
       }
     ]
   },

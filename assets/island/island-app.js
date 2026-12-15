@@ -157,6 +157,7 @@ class BwyLearningIslandApp {
       detailPitchSection: document.getElementById('detail-pitch-section'),
       detailPitch: document.getElementById('detail-pitch'),
       btnCopyPitch: document.getElementById('btn-copy-pitch'),
+      detailMessengerLink: document.getElementById('detail-messenger-link'),
       detailSpecialSection: document.getElementById('detail-special-section'),
       detailSkillsSection: document.getElementById('detail-skills-section'),
       detailSkills: document.getElementById('detail-skills'),
@@ -267,7 +268,7 @@ class BwyLearningIslandApp {
         hubData: BWY_CENTRAL_HUB,
         zonesData: BWY_ZONES,
         treasuresData: BWY_TREASURES,
-        onSelectTarget: (targetId) => this.selectTargetById(targetId, true),
+        onSelectTarget: (targetId) => this.selectTargetById(targetId, true, 'map_label'),
         onCollectTreasure: (treasureId) => this.collectTreasure(treasureId, true)
       });
 
@@ -289,10 +290,28 @@ class BwyLearningIslandApp {
     return BWY_ZONES.find((z) => z.id === id) || BWY_CENTRAL_HUB;
   }
 
-  selectTargetById(targetId, flyCamera = true) {
+  getZoneAnalyticsId(target) {
+    if (!target) return 'HUB';
+    return target.code || target.id || 'HUB';
+  }
+
+  pushDataLayerEvent(eventName, payload = {}) {
+    if (typeof window === 'undefined') return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: eventName, ...payload });
+  }
+
+  selectTargetById(targetId, flyCamera = true, openMethod = null) {
     const target = this.findTargetById(targetId);
     this.activeTargetId = target.id;
     this.audio.playSelect();
+
+    if (openMethod) {
+      this.pushDataLayerEvent('open_zone', {
+        zone_id: this.getZoneAnalyticsId(target),
+        open_method: openMethod
+      });
+    }
 
     this.renderDetailPanel(target);
     this.dom.detailDrawer.classList.add('is-open');
@@ -437,7 +456,8 @@ class BwyLearningIslandApp {
       btn.append(dot, textWrap);
 
       btn.addEventListener('click', () => {
-        this.selectTargetById(item.id, true);
+        const method = this.searchQuery.trim() ? 'search' : 'list';
+        this.selectTargetById(item.id, true, method);
       });
 
       list.appendChild(btn);
@@ -589,9 +609,11 @@ class BwyLearningIslandApp {
           : '📸 清大福青歷年真實社課與活動相簿';
     }
 
-    // 歷年清大福青真實社課與公開相簿時間軸
+    // 歷年清大福青真實社課與公開相簿時間軸（預設顯示 113 學年起之紀錄，112 學年及更早紀錄收合於「查看更早紀錄」）
     this.dom.detailCourses.textContent = '';
-    (target.courses || []).forEach((course) => {
+    const courses = Array.isArray(target.courses) ? [...target.courses] : [];
+
+    const buildCourseCard = (course) => {
       const card = document.createElement('article');
       card.className = 'course-card';
 
@@ -636,8 +658,54 @@ class BwyLearningIslandApp {
         card.appendChild(link);
       }
 
-      this.dom.detailCourses.appendChild(card);
+      return card;
+    };
+
+    const visibleCourses = [];
+    const earlierCourses = [];
+    courses.forEach((course) => {
+      const semRaw = String(course.semester || '').trim();
+      const match = /^(\d{3})-[12]$/.exec(semRaw);
+      const isEarlierThan113 = Boolean(match && parseInt(match[1], 10) <= 112);
+      if (!isEarlierThan113) {
+        visibleCourses.push(course);
+      } else {
+        earlierCourses.push(course);
+      }
     });
+
+    visibleCourses.forEach((course) => {
+      this.dom.detailCourses.appendChild(buildCourseCard(course));
+    });
+
+    if (earlierCourses.length > 0) {
+      const earlierWrap = document.createElement('div');
+      earlierWrap.id = 'courses-earlier-wrap';
+      earlierWrap.className = 'courses-earlier-wrap';
+      earlierWrap.hidden = true;
+
+      earlierCourses.forEach((course) => {
+        earlierWrap.appendChild(buildCourseCard(course));
+      });
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'courses-toggle-btn';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.setAttribute('aria-controls', 'courses-earlier-wrap');
+      toggleBtn.textContent = `查看更早紀錄（${earlierCourses.length} 筆）`;
+
+      toggleBtn.addEventListener('click', () => {
+        const willExpand = earlierWrap.hidden;
+        earlierWrap.hidden = !willExpand;
+        toggleBtn.setAttribute('aria-expanded', String(willExpand));
+        toggleBtn.textContent = willExpand
+          ? `收合更早紀錄（${earlierCourses.length} 筆）`
+          : `查看更早紀錄（${earlierCourses.length} 筆）`;
+      });
+
+      this.dom.detailCourses.append(toggleBtn, earlierWrap);
+    }
 
     this.renderGcmSection(target);
   }
@@ -960,7 +1028,7 @@ class BwyLearningIslandApp {
     flyBtn.textContent = `🚀 立即飛往「${rec.topZone.shortName}」`;
     flyBtn.addEventListener('click', () => {
       this.dom.quizDialog.close();
-      this.selectTargetById(rec.topZone.id, true);
+      this.selectTargetById(rec.topZone.id, true, 'quiz');
     });
 
     const copyBtn = document.createElement('button');
@@ -1348,9 +1416,49 @@ class BwyLearningIslandApp {
       const target = this.findTargetById(this.activeTargetId);
       const copyPitch = getBwyCopyPitch(target);
       const text = `【${target.name}】${copyPitch}`;
-      navigator.clipboard?.writeText(text).catch(() => {});
-      this.showToast('📋 已複製這段介紹詞！可以直接貼到 LINE 或 IG 回覆朋友囉！');
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => {
+            this.pushDataLayerEvent('copy_pitch', {
+              zone_id: this.getZoneAnalyticsId(target)
+            });
+            this.showToast('📋 已複製這段介紹詞！可以直接貼到 LINE 或 IG 回覆朋友囉！');
+          })
+          .catch(() => {
+            this.showToast('⚠️ 無法存取剪貼簿，請手動選取文字複製。');
+          });
+      } else {
+        this.showToast('⚠️ 目前瀏覽器不支援一鍵複製，請手動選取文字。');
+      }
     });
+
+    // 私訊小編與外部連結點擊追蹤
+    if (this.dom.detailDrawer) {
+      this.dom.detailDrawer.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href]');
+        if (!link) return;
+        const target = this.findTargetById(this.activeTargetId);
+        const zoneId = this.getZoneAnalyticsId(target);
+        if (link.id === 'detail-messenger-link') {
+          this.pushDataLayerEvent('click_contact', { zone_id: zoneId });
+          return;
+        }
+        if (link.target === '_blank') {
+          let linkDomain = '';
+          try {
+            linkDomain = new URL(link.href, window.location.href).hostname;
+          } catch {
+            linkDomain = '';
+          }
+          this.pushDataLayerEvent('click_external', {
+            zone_id: zoneId,
+            link_label: (link.textContent || '').trim(),
+            link_domain: linkDomain
+          });
+        }
+      });
+    }
 
     // 頂部工具列與手機版更多選單
     if (this.dom.btnMobileMore && this.dom.hudMoreGroup) {
@@ -1485,7 +1593,7 @@ class BwyLearningIslandApp {
     const all = this.getAllTargets();
     const idx = all.findIndex((item) => item.id === this.activeTargetId);
     const nextIdx = (idx + delta + all.length) % all.length;
-    this.selectTargetById(all[nextIdx].id, true);
+    this.selectTargetById(all[nextIdx].id, true, 'prev_next');
   }
 }
 
