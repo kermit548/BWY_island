@@ -286,12 +286,14 @@ class BwyIsland3DEngine {
 
     this.initScene();
     this.carnival = typeof window.BwyCarnivalUpgrade === 'function' ? new window.BwyCarnivalUpgrade(this) : null;
+    this.npcs = typeof window.BwyParkNpcSystem === 'function' ? new window.BwyParkNpcSystem(this) : null;
     this.buildBaseParkIsland();
     this.buildBwyHotAirBalloonHub();
     this.buildAllZoneDioramas();
     this.buildThemeParkTrain();
     this.buildTreasureMarkers();
     if (this.carnival) this.carnival.buildAll();
+    if (this.npcs) this.npcs.build();
 
     this.bakeStats = bakeStaticGroup(this.staticRoot);
     window.__ISLAND_METRICS__ = this.bakeStats;
@@ -2558,6 +2560,9 @@ class BwyIsland3DEngine {
         }
       }
 
+      if (this.npcs) {
+        this.npcs.update(dt, this.prefersReducedMotion);
+      }
       if (this.carnival) {
         this.carnival.update(dt, elapsed, this.prefersReducedMotion);
       }

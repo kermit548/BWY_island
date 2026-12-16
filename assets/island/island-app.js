@@ -720,11 +720,78 @@ class BwyLearningIslandApp {
     list.textContent = '';
 
     const items = Array.isArray(target.gcmPerformances) ? target.gcmPerformances : [];
-    if (items.length === 0) {
+    const sc = target.gcmSoundCloud || null;
+    if (items.length === 0 && !sc) {
       sec.hidden = true;
       return;
     }
     sec.hidden = false;
+
+    if (sc && sc.embedUrl) {
+      const audioCard = document.createElement('article');
+      audioCard.className = 'course-card gcm-audio-card';
+
+      const meta = document.createElement('div');
+      meta.className = 'course-meta';
+
+      const badge = document.createElement('span');
+      badge.className = 'course-sem-badge';
+      badge.textContent = '線上試聽 · SoundCloud';
+
+      const placeSpan = document.createElement('span');
+      placeSpan.className = 'course-place-pill';
+      placeSpan.textContent = `🎵 ${sc.artist || 'GCM official'}`;
+
+      meta.append(badge, placeSpan);
+
+      const title = document.createElement('h4');
+      title.className = 'course-title';
+      title.textContent = sc.title || '2026大專營供燈祈福音樂會';
+
+      const slot = document.createElement('div');
+      slot.className = 'gcm-soundcloud-slot';
+
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'gcm-soundcloud-load-btn';
+      loadBtn.textContent = '▶️ 載入 SoundCloud 音樂播放器（點擊後載入）';
+      loadBtn.addEventListener('click', () => {
+        const iframe = document.createElement('iframe');
+        iframe.className = 'gcm-soundcloud-iframe';
+        iframe.width = '100%';
+        iframe.height = String(sc.height || 240);
+        iframe.setAttribute('scrolling', 'no');
+        iframe.setAttribute('frameborder', 'no');
+        iframe.setAttribute('loading', 'lazy');
+        iframe.setAttribute('allow', 'autoplay; encrypted-media');
+        iframe.title = `${sc.artist || 'GCM official'}：${sc.title || '2026大專營供燈祈福音樂會'} SoundCloud 播放清單`;
+        iframe.src = sc.embedUrl;
+        slot.textContent = '';
+        slot.appendChild(iframe);
+      });
+      slot.appendChild(loadBtn);
+
+      const credit = document.createElement('div');
+      credit.className = 'gcm-soundcloud-credit';
+
+      const artistLink = document.createElement('a');
+      artistLink.href = sc.artistUrl || 'https://soundcloud.com/gcm_official';
+      artistLink.target = '_blank';
+      artistLink.rel = 'noopener noreferrer';
+      artistLink.textContent = sc.artist || 'GCM official';
+
+      const sep = document.createTextNode(' · ');
+
+      const setLink = document.createElement('a');
+      setLink.href = sc.playlistUrl || 'https://soundcloud.com/gcm_official/sets/2026a1';
+      setLink.target = '_blank';
+      setLink.rel = 'noopener noreferrer';
+      setLink.textContent = sc.title || '2026大專營供燈祈福音樂會';
+
+      credit.append(artistLink, sep, setLink);
+      audioCard.append(meta, title, slot, credit);
+      list.appendChild(audioCard);
+    }
 
     items.forEach((item) => {
       const card = document.createElement('article');

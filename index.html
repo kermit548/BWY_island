@@ -326,6 +326,7 @@
   <!-- 雙棲載入架構：支援直接點擊/拖曳 file:// 開啟與 http:// 伺服器開啟 -->
   <script defer src="./assets/island/island-data.js"></script>
   <script defer src="./assets/island/island-carnival.js"></script>
+  <script defer src="./assets/island/island-npc.js"></script>
   <script defer src="./assets/island/island-3d.js"></script>
   <script defer src="./assets/island/island-app.js"></script>
   <script type="module">
@@ -335,6 +336,9 @@
 
     if (typeof window.__initBwyCarnivalModule === 'function') {
       window.__initBwyCarnivalModule(THREE);
+    }
+    if (typeof window.__initBwyNpcModule === 'function') {
+      window.__initBwyNpcModule(THREE);
     }
     if (typeof window.registerBwy3DClasses === 'function') {
       window.registerBwy3DClasses(THREE, OrbitControls, BufferGeometryUtils);

@@ -917,6 +917,15 @@ const BWY_ZONES = [
         summary: '由專業攝影師帶領，學習從最容易忽略的生活場景中透過鏡頭發現美的存在。'
       }
     ],
+    gcmSoundCloud: {
+      title: '2026大專營供燈祈福音樂會',
+      artist: 'GCM official',
+      artistUrl: 'https://soundcloud.com/gcm_official',
+      playlistUrl: 'https://soundcloud.com/gcm_official/sets/2026a1',
+      embedUrl:
+        'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A2279959670&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true',
+      height: 240
+    },
     gcmPerformances: [
       {
         badge: '2025 演出 · OPENTIX',

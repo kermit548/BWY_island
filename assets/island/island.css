@@ -1196,6 +1196,60 @@ html[data-theme="night"] .story-timeline-list li::before {
   outline-offset: 2px;
 }
 
+.gcm-soundcloud-slot {
+  margin: 8px 0 6px;
+}
+
+.gcm-soundcloud-load-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--accent-coral-dark);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.gcm-soundcloud-load-btn:hover {
+  background: #a6381e;
+}
+
+.gcm-soundcloud-load-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.gcm-soundcloud-iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-md);
+}
+
+.gcm-soundcloud-credit {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.gcm-soundcloud-credit a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.gcm-soundcloud-credit a:hover {
+  color: var(--text-primary);
+}
+
 /* Z09 遊艇碼頭「全球福智青年社一覽表」與 Z10「天空之城蔬食浮島連動」專屬樣式 */
 .special-section-header {
   display: flex;

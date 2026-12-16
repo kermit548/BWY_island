@@ -1,6 +1,6 @@
 # 清大福青社學習主軸探索樂園（你在福青社都學什麼？）：3D 互動微縮專案紀錄 (island_project_notes.md)
 
-最後更新時間：2026-12-15 13:02 ｜ 目前狀態：Stage 27 實作完成並已通過雙端驗證（尚未 commit / push / 部署，待使用者檢視 diff 核准；Stage 26 `9442614`、Z09 修正 `69fcc2e`、Z02 修正 `2b78c9b` 均已推送至 GitHub `main` 並部署至 Cloudflare Workers）
+最後更新時間：2026-12-15 17:14 ｜ 目前狀態：Stage 28 實作完成並已通過雙端驗證（尚未 commit / push / 部署，待使用者檢視 diff 核准；Stage 27 `213101b` 已推送至 GitHub `main` 並部署至 Cloudflare Workers）
 
 ---
 
@@ -15,8 +15,8 @@
 | **空間比喻模型** | 06 主題遊樂園（中央福青熱氣球廣場 × 主題微縮園區） |
 | **前端技術棧** | 原生 ES Modules + Three.js 0.170.0 CDN importmap |
 | **主入口檔案** | `index.html` |
-| **最新完成階段** | #27 Stage 27（工作區待使用者檢視 `git diff` 後核准 commit / push 至 GitHub `main` 與部署至 Cloudflare Workers `https://bwy-island.u940105.workers.dev`；前期已部署至 `9442614` Stage 26、`69fcc2e` Z09 修正、`2b78c9b` Z02 修正） |
-| **接手下一步指引** | 等待使用者檢視 Stage 27 diff 並指示後執行 `git commit`、`git push` 與 Cloudflare Workers 部署（工作區無其他待辦項目） |
+| **最新完成階段** | #28 Stage 28（工作區待使用者檢視 `git diff` 後核准 commit / push 至 GitHub `main` 與部署至 Cloudflare Workers `https://bwy-island.u940105.workers.dev`；前期已部署至 `213101b` Stage 27、`2b78c9b` Z02、`69fcc2e` Z09、`9442614` Stage 26） |
+| **接手下一步指引** | 等待使用者檢視 Stage 28 diff 並指示後執行 `git commit`、`git push` 與 Cloudflare Workers 部署（工作區無其他待辦項目） |
 
 ---
 
@@ -59,3 +59,4 @@
 | 25 | Stage 25<br>一階段版面修改：`.course-album-link` 深色修正、預設展開 HUB、私訊小編 CTA、測驗未預選、3D 標籤縮放錯開、首頁可關閉引導文案、手機手勢與導覽優化 | 1. `.course-album-link` 全面改為 `#c4492d` 達 WCAG AA 4.5:1；2. 桌機預設展開 `HUB`；3. 各站資訊卡加入「私訊小編了解更多」外連按鈕（`https://m.me/blisswisdom.nthu`），切換園區捲動歸零；4. 測驗預設未選、答滿 3 題才顯示推薦結果；5. 實景 3D 標籤移除代號並依攝影機距離縮放及錯開重疊，`.is-dimmed` 維持可讀對比且全保留可點；6. 新增可關閉並記憶於 `localStorage` 之桌機／手機雙版引導橫幅（含副標與週三共餐社課時間），並降階次要工具按鈕視覺權重；7. 手機支援下拉關閉資訊卡，關閉面板及小火車停車均自動回全景、恢復標籤顯示，重開地圖抽屜回頂部，搜尋優先比對標題與標籤；8. 左側清單縮小代號、摘要完整呈現不截斷；手機維持 pill 不換行與測驗標題平衡斷行；9. `Z03`/`Z05` 改學期日期格式、`Z09`/`Z10` 改「常設」、Z07 補 GCM/MIT 粉專按鈕，並正名 Z09／Z10 相簿區標題。 | 執行一階段版面修改計劃（Stage 25），逐項 0–16 |
 | 26 | Stage 26<br>第二階段內容優化（`stage26-content-plan-2026-12-14`）：11 區人稱分工介紹詞、HUB 源流標註、Z09 順序與引文調整、Z10 移除彩蛋與能力區塊、跨區能力回歸、Z05 標籤日常化、Z03/Z01 相簿調移、Z07 GCM 演出資訊區塊 | 1. 11 區速答小卡顯示第三人稱「在這裡可以學到……」，複製鈕轉第一人稱「我在學……」；2. HUB 長文源流段補入「福智文教基金會在中正大學舉辦」並銜接時間軸且無重複；3. Z09 資訊卡重排為先能力與「為什麼我們一起學這個？」後接「全球福智青年社一覽表」，移除基金會官方網頁按鈕並將引言改「一位智者曾經說過」；4. Z10 移除 4 大招牌彩蛋與能力區塊；5. 全站能力區塊改名「🌱 在這區你會收穫的能力」，跨區能力歸回主責區；6. Z05 主題／能力／副標標籤日常化（移除 `SEE-L`、`倫理`、`系統思維`），保留長文與外連出處；7. Z03《森活元素》移至 Z01，Z03 補入 `111-2 · 03/04 (六)` 新月沙灣（`FK8FFNivnG4bmTkg6`）與 `112-2 · 03/30 (六)` 南寮漁港（`SrYG47kLf1gCEwEo9`），`113-2 · 03/22 (六)` 改用 `q1LpaRdif79kdhNM9`；8. Z07 相簿下方新增「🎵 福智青年讚頌團（GCM）近年演出資訊」，含 2025【吉祥雨】、2025 第 58 屆大專營音樂會、2023【安特瑞斯】與 2026 GCM 招募表單／粉專海報連結（全部 9 筆外部連結實測 HTTP 200 與頁面內容核對）。 | 執行第二階段修改計劃（Stage 26 內容優化，代號 stage26-content-plan-2026-12-14），共 8 項 |
 | 61 | Stage 27<br>GTM 自訂事件追蹤與 112 學年社課收合呈現（`stage27-content-plan-2026-12-15`） | 1. 於 `assets/island/island-app.js` 實作四項 GTM `dataLayer.push` 自訂事件（`copy_pitch` 僅於剪貼簿寫入成功送出、`open_zone` 區分 `map_label`/`list`/`quiz`/`prev_next`/`search` 且首頁預設 HUB 載入不送、`click_contact` 追蹤私訊小編、`click_external` 僅記網域與按鈕文字，均不含個資與複製內容）；2. 解析 `112-1.csv`、`112-2.csv` 全部 28 筆相簿連結（實測 HTTP 200）與 3 筆無相簿課程（`10/04`、`12/13`、`05/22`），依主題歸區至 HUB、Z01、Z05、Z06、Z08，預設僅顯示 `113-1` 起各學期並將 112 學年及更早紀錄收合於「查看更早紀錄」展開／收合按鈕（≥44px、鍵盤可操作、最新在前）；3. 更新 `about/island_project_notes.md` 紀錄與交接快照（含 Stage 26 `9442614`、Z09 `69fcc2e`、Z02 `2b78c9b` 與 Stage 27）。 | 執行 Stage 27 計劃（代號 stage27-content-plan-2026-12-15），共 3 項 |
+| 62 | Stage 28<br>Z07 天空之旅露天音樂台新增 GCM SoundCloud 點擊載入音樂卡（`gcmSoundCloud`） | 1. 經評估不移植天空之島右下角浮動 YouTube 自動播放 BGM，改採 Z07 音樂台限定之方案 A；2. 於 `assets/island/island-data.js` Z07 新增 `gcmSoundCloud`（`GCM official · 2026大專營供燈祈福音樂會`，`height: 240`）；3. 於 `assets/island/island-app.js` `#detail-gcm-list` 頂部以 XSS-safe 方式渲染「▶️ 載入 SoundCloud 音樂播放器（點擊後載入）」卡片按鈕，未點擊前零 SoundCloud 請求、點擊後載入 `height="240"`、`loading="lazy"` 與 `title` 屬性 `iframe`，切換離開 Z07 時自動清空卸載 `iframe` 停止播放；4. 於 `assets/island/island.css` 新增 `.gcm-soundcloud-*` 樣式，按鈕維持 ≥44 px 與 `#c4492d`／白字 4.84:1 對比度，署名改用 `--text-secondary`、`0.78rem` 與 `rel="noopener noreferrer"`（並整合 `click_external` 追蹤）；5. 通過桌機 `1440×900`、手機 `390×844` 與 `360×780` Playwright 雙端驗證。 | 採用位置 1，並一併修正三項建議微調事宜，縮減高度（如 height="240"）：只在點擊後才向 SoundCloud 發送請求，對手機載入效能最友善；本項新增音樂卡加入作為 Stage 28 |
