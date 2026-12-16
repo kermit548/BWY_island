@@ -1,6 +1,6 @@
 # 清大福青社學習主軸探索樂園（你在福青社都學什麼？）：3D 互動微縮專案紀錄 (island_project_notes.md)
 
-最後更新時間：2026-12-15 17:14 ｜ 目前狀態：Stage 28 實作完成並已通過雙端驗證（尚未 commit / push / 部署，待使用者檢視 diff 核准；Stage 27 `213101b` 已推送至 GitHub `main` 並部署至 Cloudflare Workers）
+最後更新時間：2026-12-16 23:28 ｜ 目前狀態：Stage 29 模組拆分與標準腳本命名完成並通過雙端驗證（尚未 commit / push / 部署，待使用者檢視 diff 核准；Stage 28 `f4ceb2a` 與標題更新 `c5579a4` 已推送至 GitHub `main` 並部署至 Cloudflare Workers）
 
 ---
 
@@ -15,8 +15,8 @@
 | **空間比喻模型** | 06 主題遊樂園（中央福青熱氣球廣場 × 主題微縮園區） |
 | **前端技術棧** | 原生 ES Modules + Three.js 0.170.0 CDN importmap |
 | **主入口檔案** | `index.html` |
-| **最新完成階段** | #28 Stage 28（工作區待使用者檢視 `git diff` 後核准 commit / push 至 GitHub `main` 與部署至 Cloudflare Workers `https://bwy-island.u940105.workers.dev`；前期已部署至 `213101b` Stage 27、`2b78c9b` Z02、`69fcc2e` Z09、`9442614` Stage 26） |
-| **接手下一步指引** | 等待使用者檢視 Stage 28 diff 並指示後執行 `git commit`、`git push` 與 Cloudflare Workers 部署（工作區無其他待辦項目） |
+| **最新完成階段** | #29 Stage 29（完成 `island-zones.js` 拆出及跨專案腳本定義標準化：`island-data.js`、`island-ui.js`、`island-world.js`、`island-zones.js`、`island-npc.js`、`island-effects.js`，HUB 保留於 `island-world.js`，待使用者檢視 `git diff` 後核准 commit / push / 部署；前期已部署 `c5579a4` 網頁標題、`f4ceb2a` Stage 28 + `island-npc.js`、`213101b` Stage 27） |
+| **接手下一步指引** | 等待使用者檢視 Stage 29 diff 並指示後執行 `git commit`、`git push` 與 Cloudflare Workers 部署（工作區無其他待辦項目） |
 
 ---
 
@@ -60,3 +60,4 @@
 | 26 | Stage 26<br>第二階段內容優化（`stage26-content-plan-2026-12-14`）：11 區人稱分工介紹詞、HUB 源流標註、Z09 順序與引文調整、Z10 移除彩蛋與能力區塊、跨區能力回歸、Z05 標籤日常化、Z03/Z01 相簿調移、Z07 GCM 演出資訊區塊 | 1. 11 區速答小卡顯示第三人稱「在這裡可以學到……」，複製鈕轉第一人稱「我在學……」；2. HUB 長文源流段補入「福智文教基金會在中正大學舉辦」並銜接時間軸且無重複；3. Z09 資訊卡重排為先能力與「為什麼我們一起學這個？」後接「全球福智青年社一覽表」，移除基金會官方網頁按鈕並將引言改「一位智者曾經說過」；4. Z10 移除 4 大招牌彩蛋與能力區塊；5. 全站能力區塊改名「🌱 在這區你會收穫的能力」，跨區能力歸回主責區；6. Z05 主題／能力／副標標籤日常化（移除 `SEE-L`、`倫理`、`系統思維`），保留長文與外連出處；7. Z03《森活元素》移至 Z01，Z03 補入 `111-2 · 03/04 (六)` 新月沙灣（`FK8FFNivnG4bmTkg6`）與 `112-2 · 03/30 (六)` 南寮漁港（`SrYG47kLf1gCEwEo9`），`113-2 · 03/22 (六)` 改用 `q1LpaRdif79kdhNM9`；8. Z07 相簿下方新增「🎵 福智青年讚頌團（GCM）近年演出資訊」，含 2025【吉祥雨】、2025 第 58 屆大專營音樂會、2023【安特瑞斯】與 2026 GCM 招募表單／粉專海報連結（全部 9 筆外部連結實測 HTTP 200 與頁面內容核對）。 | 執行第二階段修改計劃（Stage 26 內容優化，代號 stage26-content-plan-2026-12-14），共 8 項 |
 | 61 | Stage 27<br>GTM 自訂事件追蹤與 112 學年社課收合呈現（`stage27-content-plan-2026-12-15`） | 1. 於 `assets/island/island-app.js` 實作四項 GTM `dataLayer.push` 自訂事件（`copy_pitch` 僅於剪貼簿寫入成功送出、`open_zone` 區分 `map_label`/`list`/`quiz`/`prev_next`/`search` 且首頁預設 HUB 載入不送、`click_contact` 追蹤私訊小編、`click_external` 僅記網域與按鈕文字，均不含個資與複製內容）；2. 解析 `112-1.csv`、`112-2.csv` 全部 28 筆相簿連結（實測 HTTP 200）與 3 筆無相簿課程（`10/04`、`12/13`、`05/22`），依主題歸區至 HUB、Z01、Z05、Z06、Z08，預設僅顯示 `113-1` 起各學期並將 112 學年及更早紀錄收合於「查看更早紀錄」展開／收合按鈕（≥44px、鍵盤可操作、最新在前）；3. 更新 `about/island_project_notes.md` 紀錄與交接快照（含 Stage 26 `9442614`、Z09 `69fcc2e`、Z02 `2b78c9b` 與 Stage 27）。 | 執行 Stage 27 計劃（代號 stage27-content-plan-2026-12-15），共 3 項 |
 | 62 | Stage 28<br>Z07 天空之旅露天音樂台新增 GCM SoundCloud 點擊載入音樂卡（`gcmSoundCloud`） | 1. 經評估不移植天空之島右下角浮動 YouTube 自動播放 BGM，改採 Z07 音樂台限定之方案 A；2. 於 `assets/island/island-data.js` Z07 新增 `gcmSoundCloud`（`GCM official · 2026大專營供燈祈福音樂會`，`height: 240`）；3. 於 `assets/island/island-app.js` `#detail-gcm-list` 頂部以 XSS-safe 方式渲染「▶️ 載入 SoundCloud 音樂播放器（點擊後載入）」卡片按鈕，未點擊前零 SoundCloud 請求、點擊後載入 `height="240"`、`loading="lazy"` 與 `title` 屬性 `iframe`，切換離開 Z07 時自動清空卸載 `iframe` 停止播放；4. 於 `assets/island/island.css` 新增 `.gcm-soundcloud-*` 樣式，按鈕維持 ≥44 px 與 `#c4492d`／白字 4.84:1 對比度，署名改用 `--text-secondary`、`0.78rem` 與 `rel="noopener noreferrer"`（並整合 `click_external` 追蹤）；5. 通過桌機 `1440×900`、手機 `390×844` 與 `360×780` Playwright 雙端驗證。 | 採用位置 1，並一併修正三項建議微調事宜，縮減高度（如 height="240"）：只在點擊後才向 SoundCloud 發送請求，對手機載入效能最友善；本項新增音樂卡加入作為 Stage 28 |
+| 63 | Stage 29<br>3D 模組瘦身與腳本命名標準化：拆出 `island-zones.js`（HUB 留於 `island-world.js`）並統一 6 支 JS 檔名 | 1. 補記 Stage 28（`f4ceb2a`）抽離 `assets/island/island-npc.js`（270 行）接手 20 位動態 NPC，及 `c5579a4` 更新網頁標題為「福青遊樂園 \| 在這裡可以學什麼？」；2. Stage 29 保留中央 HUB 熱氣球廣場（含彩蛋 `#01`、`#02`）於核心引擎檔（瘦身至 1,244 行）以利日後漸進式優先載入擴充，並將 Z01–Z10、彩蛋 `#03`–`#12` 及清華胖達抽離至 `assets/island/island-zones.js`（`BwyZoneDioramaBuilder`，1,379 行）；3. 依跨專案標準更名：`island-app.js`→`island-ui.js`（1,681 行）、`island-3d.js`→`island-world.js`（1,244 行）、`island-carnival.js`→`island-effects.js`（1,585 行），並更新 `index.html` 與文件標頭；4. 通過 `node --check` 與桌機 `1440×900`／手機 `390×844` Playwright 回歸驗證，`window.__ISLAND_METRICS__` 維持 `beforeCount: 793`、`afterCount: 109`、`reductionPct: 86.3%`。 | 請按照 Hub 留在 island-3d.js 進行計劃中的拆分<br>進行兩個專案的腳本定義標準化... |

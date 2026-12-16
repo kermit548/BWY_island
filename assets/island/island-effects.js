@@ -1,6 +1,6 @@
 /**
  * 清大福青社「在福青社可以學什麼？」3D 夜間嘉年華遊樂園與煙火秀模組
- * (island-carnival.js)
+ * (island-effects.js)
  *
  * 100% 純程式幾何與程序化紋理（零外部圖片／音訊／模型檔）：
  * 1. BwyChaseBulbSystem    : 單一 InstancedMesh 驅動全園數百顆動態跑馬／彩虹追逐燈泡

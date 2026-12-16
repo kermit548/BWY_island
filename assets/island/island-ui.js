@@ -1,6 +1,6 @@
 /**
  * 清大福青社「你在福青社都學什麼？」3D 溫暖玩具風主題遊樂園
- * Stage 5: 主應用控制器、Web Audio 溫暖木琴合成器與無障礙互動整合 (island-app.js)
+ * Stage 5: 主應用控制器、Web Audio 溫暖木琴合成器與無障礙互動整合 (island-ui.js)
  *
  * 資安與工程守則：
  * - 所有動態 DOM 一律透過 createElement + textContent 建構，杜絕 XSS
