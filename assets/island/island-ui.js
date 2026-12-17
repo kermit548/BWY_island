@@ -269,7 +269,13 @@ class BwyLearningIslandApp {
         zonesData: BWY_ZONES,
         treasuresData: BWY_TREASURES,
         onSelectTarget: (targetId) => this.selectTargetById(targetId, true, 'map_label'),
-        onCollectTreasure: (treasureId) => this.collectTreasure(treasureId, true)
+        onCollectTreasure: (treasureId) => this.collectTreasure(treasureId, true),
+        onBuildComplete: () => {
+          this.collectedTreasures.forEach((tid) => {
+            if (this.engine3D) this.engine3D.markTreasureCollectedVisual(tid, true);
+          });
+          this.syncFilterStateTo3D();
+        }
       });
 
       this.collectedTreasures.forEach((tid) => {

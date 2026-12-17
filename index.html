@@ -4,20 +4,43 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>福青遊樂園 | 在這裡可以學什麼？</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='26' r='20' fill='%23e26345'/%3E%3Cpath d='M18 14h28v12H18z' fill='%23f5c73b'/%3E%3Crect x='25' y='48' width='14' height='10' rx='3' fill='%23d49b4b'/%3E%3C/svg%3E" />
   <meta name="description" content="國立清華大學福智青年社（NTHU BWY）3D 互動學習主軸導覽：以福青希望熱氣球為核心，探索西式蔬食快餐館、中式蹭飯團飯館、陽光淨灘海灣、微縮植物園、情緒氣象屋、感恩卡傳郵局、天空之旅音樂台與生命領航摩天輪八大主題園區。" />
   <!-- Google Tag Manager / Google Tag -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N2KRPRRK"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    (function(){
+      var loaded = false;
+      function loadGtm(){
+        if(loaded) return;
+        loaded = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-N2KRPRRK';
+        document.head.appendChild(s);
+      }
+      function scheduleGtm(){
+        if(typeof requestIdleCallback === 'function'){
+          requestIdleCallback(loadGtm, { timeout: 2000 });
+        } else {
+          setTimeout(loadGtm, 0);
+        }
+      }
+      if(document.readyState === 'complete'){
+        scheduleGtm();
+      } else {
+        window.addEventListener('load', scheduleGtm, { once: true });
+      }
+    })();
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="./assets/island/island.css" />
+  <link rel="stylesheet" href="./assets/island/island.css?v=stage30" />
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
       }
     }
@@ -324,12 +347,12 @@
   </dialog>
 
   <!-- 雙棲載入架構：支援直接點擊/拖曳 file:// 開啟與 http:// 伺服器開啟 -->
-  <script defer src="./assets/island/island-data.js"></script>
-  <script defer src="./assets/island/island-effects.js"></script>
-  <script defer src="./assets/island/island-npc.js"></script>
-  <script defer src="./assets/island/island-zones.js"></script>
-  <script defer src="./assets/island/island-world.js"></script>
-  <script defer src="./assets/island/island-ui.js"></script>
+  <script defer src="./assets/island/island-data.js?v=stage30"></script>
+  <script defer src="./assets/island/island-effects.js?v=stage30"></script>
+  <script defer src="./assets/island/island-npc.js?v=stage30"></script>
+  <script defer src="./assets/island/island-zones.js?v=stage30"></script>
+  <script defer src="./assets/island/island-world.js?v=stage30"></script>
+  <script defer src="./assets/island/island-ui.js?v=stage30"></script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

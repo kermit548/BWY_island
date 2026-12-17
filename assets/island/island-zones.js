@@ -189,14 +189,18 @@ window.__initBwyZonesModule = function (THREE) {
     }
 
     buildAll() {
-      this.buildAllZoneDioramas();
+      this.buildZonesBatch(this.zonesData);
+    }
+
+    buildAllZoneDioramas() {
+      this.buildZonesBatch(this.zonesData);
     }
 
     /**
-     * 建構 8 大主題遊樂園區微縮建築
+     * 建構指定批次主題遊樂園區微縮建築
      */
-    buildAllZoneDioramas() {
-      this.zonesData.forEach((zone) => {
+    buildZonesBatch(zonesSubset = this.zonesData) {
+      zonesSubset.forEach((zone) => {
         const { x, z } = zone.position;
         switch (zone.id) {
           case 'zone-veggie-diner':
@@ -1016,6 +1020,7 @@ window.__initBwyZonesModule = function (THREE) {
 
       skyGroup.userData = { baseY: 3.85 };
       this.dynamicRoot.add(skyGroup);
+      if (typeof window.bakeSubGroup === 'function') window.bakeSubGroup(skyGroup);
       this.animated.miniSkyIsland = skyGroup;
     }
 

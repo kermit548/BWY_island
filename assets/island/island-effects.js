@@ -243,12 +243,10 @@ window.__initBwyCarnivalModule = function (THREE) {
 
       // 爆閃動態彩色 PointLight 池（每次爆開瞬間照亮摩天輪、氣球、海盜船、煙霧與水面）
       this.burstLights = [];
-      for (let i = 0; i < 3; i++) {
-        const pl = new THREE.PointLight('#ffd166', 0, 82, 1.35);
-        pl.position.set(0, -999, 0);
-        this.scene.add(pl);
-        this.burstLights.push({ light: pl, age: 10, duration: 1.4, peak: 0 });
-      }
+      const pl = new THREE.PointLight('#ffd166', 0, 92, 1.35);
+      pl.position.set(0, -999, 0);
+      this.scene.add(pl);
+      this.burstLights.push({ light: pl, age: 10, duration: 1.4, peak: 0 });
       this.lightCursor = 0;
 
       // 煙火爆裂漂浮煙霧池
@@ -666,6 +664,13 @@ window.__initBwyCarnivalModule = function (THREE) {
       this.hazeSprites = [];
       this.pondRipple = null;
       this.parkPointLights = [];
+      this._coasterBasis = new THREE.Matrix4();
+      this._coasterFrame = {
+        pos: new THREE.Vector3(),
+        tan: new THREE.Vector3(),
+        right: new THREE.Vector3(),
+        up: new THREE.Vector3()
+      };
     }
 
     /**
@@ -792,7 +797,9 @@ window.__initBwyCarnivalModule = function (THREE) {
         hull.position.y = -0.88;
 
         pivot.add(hanger, roof, windowBand, hull);
+        pivot.userData.noBake = true;
         wheelGroup.add(pivot);
+        if (typeof window.bakeSubGroup === 'function') window.bakeSubGroup(pivot);
         this.ferrisGondolas.push(pivot);
       }
 
@@ -808,14 +815,9 @@ window.__initBwyCarnivalModule = function (THREE) {
       }
 
       this.dynamicRoot.add(wheelGroup);
+      if (typeof window.bakeSubGroup === 'function') window.bakeSubGroup(wheelGroup);
       this.ferrisWheelGroup = wheelGroup;
       this.engine.animated.ferrisWheel = wheelGroup;
-
-      // 摩天輪夜間暖光投射燈
-      const fwLight = new THREE.PointLight('#fbbf24', 3.5, 18, 1.5);
-      fwLight.position.set(x, hubY, wheelZ + 2.4);
-      this.scene.add(fwLight);
-      this.parkPointLights.push({ light: fwLight, base: 3.5 });
     }
 
     /**
@@ -901,18 +903,15 @@ window.__initBwyCarnivalModule = function (THREE) {
         const baseY = 1.15;
         horse.position.set(hx, baseY, hz);
         horse.rotation.y = -a + Math.PI; // 沿切線奔跑方向
-        horse.userData = { baseY, phase: i * (Math.PI * 0.5) };
+        horse.userData = { baseY, phase: i * (Math.PI * 0.5), noBake: true };
         rotor.add(horse);
+        if (typeof window.bakeSubGroup === 'function') window.bakeSubGroup(horse);
         this.carouselHorses.push(horse);
       }
 
       this.dynamicRoot.add(rotor);
+      if (typeof window.bakeSubGroup === 'function') window.bakeSubGroup(rotor);
       this.carouselRotor = rotor;
-
-      const cLight = new THREE.PointLight('#ffd166', 4.2, 16, 1.5);
-      cLight.position.set(cx, 3.0, cz);
-      this.scene.add(cLight);
-      this.parkPointLights.push({ light: cLight, base: 4.2 });
     }
 
     createProceduralHorse(bodyHex, saddleHex) {
@@ -1046,14 +1045,14 @@ window.__initBwyCarnivalModule = function (THREE) {
         this.bulbs.addDynamicBulb(pivot, new THREE.Vector3(bx, curveY, -0.75), 'pirate', i + 5, 0.95);
       }
 
+      pivot.userData.noBake = true;
       container.add(pivot);
       this.dynamicRoot.add(container);
+      if (typeof window.bakeSubGroup === 'function') {
+        window.bakeSubGroup(pivot);
+        window.bakeSubGroup(container);
+      }
       this.piratePivot = pivot;
-
-      const pLight = new THREE.PointLight('#fb923c', 3.4, 15, 1.5);
-      pLight.position.set(px, 3.6, pz);
-      this.scene.add(pLight);
-      this.parkPointLights.push({ light: pLight, base: 3.4 });
     }
 
     /**
@@ -1260,14 +1259,15 @@ window.__initBwyCarnivalModule = function (THREE) {
 
         car.add(body, trim);
         this.dynamicRoot.add(car);
+        if (typeof window.bakeSubGroup === 'function') window.bakeSubGroup(car);
         this.coasterCars.push(car);
       }
 
       this.coasterData = { pts, tangents, rights, ups, arcLens, total, totalLen };
     }
 
-    sampleCoasterFrame(s) {
-      const { pts, tangents, rights, ups, arcLens, total, totalLen } = this.coasterData;
+    sampleCoasterFrame(s, out = this._coasterFrame) {
+      const { pts, tangents, ups, arcLens, total, totalLen } = this.coasterData;
       const wrapped = ((s % totalLen) + totalLen) % totalLen;
 
       // 二分搜尋弧長索引
@@ -1282,13 +1282,13 @@ window.__initBwyCarnivalModule = function (THREE) {
       const segLen = Math.max(0.0001, arcLens[lo + 1] - arcLens[lo]);
       const f = (wrapped - arcLens[lo]) / segLen;
 
-      const pos = new THREE.Vector3().lerpVectors(pts[lo], pts[nextIdx], f);
-      const tan = new THREE.Vector3().lerpVectors(tangents[lo], tangents[nextIdx], f).normalize();
-      const up = new THREE.Vector3().lerpVectors(ups[lo], ups[nextIdx], f).normalize();
-      const right = new THREE.Vector3().crossVectors(tan, up).normalize();
-      up.crossVectors(right, tan).normalize();
+      out.pos.lerpVectors(pts[lo], pts[nextIdx], f);
+      out.tan.lerpVectors(tangents[lo], tangents[nextIdx], f).normalize();
+      out.up.lerpVectors(ups[lo], ups[nextIdx], f).normalize();
+      out.right.crossVectors(out.tan, out.up).normalize();
+      out.up.crossVectors(out.right, out.tan).normalize();
 
-      return { pos, tan, right, up };
+      return out;
     }
 
     /**
@@ -1419,19 +1419,6 @@ window.__initBwyCarnivalModule = function (THREE) {
         this.addLampPost(lx, lz, 2.6, lampMat, globeMat);
       }
 
-      // 4 盞廣場柔和暖光 PointLight + 1 盞中央熱氣球夜間燃燒器暖光燈（營造夜間光雕熱氣球效果）
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-        const pl = new THREE.PointLight('#ffd27d', 2.8, 17, 1.6);
-        pl.position.set(Math.cos(a) * 7.6, 3.0, Math.sin(a) * 7.6);
-        this.scene.add(pl);
-        this.parkPointLights.push({ light: pl, base: 2.8 });
-      }
-      const burnerLight = new THREE.PointLight('#ffb347', 6.5, 22, 1.45);
-      burnerLight.position.set(0, 5.2, 2.2);
-      this.scene.add(burnerLight);
-      this.parkPointLights.push({ light: burnerLight, base: 6.5 });
-
       // F. 島嶼外緣白色遊樂園木圍欄（沿半徑 25.0 環繞）
       const fenceMat = this.mat('#f8fafc', { roughness: 0.65 });
       const postCount = 64;
@@ -1555,7 +1542,7 @@ window.__initBwyCarnivalModule = function (THREE) {
           this.coasterSpeed += (targetSpeed - this.coasterSpeed) * Math.min(1, dt * 6);
           this.coasterS = (this.coasterS + this.coasterSpeed * dt) % this.coasterData.totalLen;
 
-          const basis = new THREE.Matrix4();
+          const basis = this._coasterBasis;
           for (let c = 0; c < this.coasterCars.length; c++) {
             const fr = this.sampleCoasterFrame(this.coasterS - c * 1.12);
             const car = this.coasterCars[c];
@@ -1574,8 +1561,9 @@ window.__initBwyCarnivalModule = function (THREE) {
         }
       }
 
-      // 更新動態物件世界矩陣後再更新燈泡與煙火
-      this.dynamicRoot.updateMatrixWorld(true);
+      if (this.ferrisWheelGroup) this.ferrisWheelGroup.updateMatrixWorld(true);
+      if (this.carouselRotor) this.carouselRotor.updateMatrixWorld(true);
+      if (this.piratePivot) (this.piratePivot.parent || this.piratePivot).updateMatrixWorld(true);
       this.bulbs.update(elapsed, reducedMotion);
       this.fireworks.update(dt, reducedMotion);
     }

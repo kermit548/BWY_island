@@ -2,6 +2,8 @@
   "name": "bwy-island",
   "compatibility_date": "2026-11-14",
   "workers_dev": true,
+  "preview_urls": true,
+  "previews": {},
   "assets": {
     "directory": "."
   },
