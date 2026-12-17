@@ -11,71 +11,173 @@
  */
 
 window.registerBwy3DClasses = function (THREE, OrbitControls, BufferGeometryUtils) {
-/**
- * 依材質將靜態 Mesh 批次烘焙合併，大幅降低 WebGL Draw Calls
- * @param {THREE.Group} rootGroup
- */
-function bakeStaticGroup(rootGroup) {
-  rootGroup.updateWorldMatrix(true, true);
+function bakeGroupVertexColor(group, opts = {}) {
+  const localSpace = Boolean(opts.localSpace);
+  const updateMetrics = Boolean(opts.updateMetrics);
+  group.updateWorldMatrix(true, true);
+
+  let invRoot = null;
+  const tmpMat = new THREE.Matrix4();
+  if (localSpace) {
+    invRoot = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  }
+
   const buckets = new Map();
   const toRemove = [];
   let beforeCount = 0;
 
-  rootGroup.traverse((child) => {
-    if (!child.isMesh || child.userData.noBake || child.userData.interactive) return;
-    if (Array.isArray(child.material) || !child.geometry) return;
-
-    beforeCount++;
-    const mat = child.material;
-    const key = mat.uuid;
-    if (!buckets.has(key)) {
-      buckets.set(key, { material: mat, geos: [], castShadow: false, receiveShadow: false });
+  function visit(node) {
+    if (node !== group && node.userData && (node.userData.noBake || node.userData.interactive || node.userData.baked)) {
+      return;
     }
-    const bucket = buckets.get(key);
+    if (node.isMesh && !Array.isArray(node.material) && node.geometry && node.material && !node.material.map) {
+      beforeCount++;
+      const mat = node.material;
+      const roughness = mat.roughness !== undefined ? mat.roughness : 0.72;
+      const metalness = mat.metalness !== undefined ? mat.metalness : 0.06;
+      const emissiveHex = mat.emissive ? mat.emissive.getHex() : 0;
+      const emissiveIntensity = mat.emissiveIntensity || 0;
+      const flatShading = Boolean(mat.flatShading);
+      const transparent = Boolean(mat.transparent);
+      const opacity = mat.opacity !== undefined ? mat.opacity : 1;
+      const castShadow = Boolean(node.castShadow);
+      const receiveShadow = Boolean(node.receiveShadow);
+      const side = mat.side !== undefined ? mat.side : THREE.FrontSide;
+      const key = `${roughness}_${metalness}_${emissiveHex}_${emissiveIntensity}_${flatShading}_${transparent}_${opacity}_${castShadow}_${receiveShadow}_${side}`;
 
-    let g = child.geometry.clone();
-    if (g.index) g = g.toNonIndexed();
-    g.applyMatrix4(child.matrixWorld);
+      if (!buckets.has(key)) {
+        buckets.set(key, {
+          roughness,
+          metalness,
+          emissiveHex,
+          emissiveIntensity,
+          flatShading,
+          transparent,
+          opacity,
+          castShadow,
+          receiveShadow,
+          side,
+          geos: []
+        });
+      }
+      const bucket = buckets.get(key);
 
-    const pos = g.getAttribute('position');
-    if (!pos) return;
-    if (!g.getAttribute('normal')) g.computeVertexNormals();
-    const norm = g.getAttribute('normal');
+      let g = node.geometry.clone();
+      if (g.index) {
+        const nonIdx = g.toNonIndexed();
+        g.dispose();
+        g = nonIdx;
+      }
 
-    const cleanGeo = new THREE.BufferGeometry();
-    cleanGeo.setAttribute('position', pos);
-    cleanGeo.setAttribute('normal', norm);
+      const applyMat = localSpace ? tmpMat.multiplyMatrices(invRoot, node.matrixWorld) : node.matrixWorld;
+      g.applyMatrix4(applyMat);
 
-    bucket.geos.push(cleanGeo);
-    bucket.castShadow = bucket.castShadow || child.castShadow;
-    bucket.receiveShadow = bucket.receiveShadow || child.receiveShadow;
-    toRemove.push(child);
-  });
+      const pos = g.getAttribute('position');
+      if (!pos) {
+        g.dispose();
+        return;
+      }
+      if (!g.getAttribute('normal')) g.computeVertexNormals();
+      const norm = g.getAttribute('normal');
+
+      if (applyMat.determinant() < 0) {
+        const pArr = pos.array;
+        const nArr = norm.array;
+        for (let i = 0; i < pos.count; i += 3) {
+          const i1 = (i + 1) * 3;
+          const i2 = (i + 2) * 3;
+          for (let k = 0; k < 3; k++) {
+            const tp = pArr[i1 + k];
+            pArr[i1 + k] = pArr[i2 + k];
+            pArr[i2 + k] = tp;
+            const tn = nArr[i1 + k];
+            nArr[i1 + k] = nArr[i2 + k];
+            nArr[i2 + k] = tn;
+          }
+        }
+        g.computeVertexNormals();
+      }
+
+      const vCount = pos.count;
+      const colors = new Float32Array(vCount * 3);
+      const r = mat.color ? mat.color.r : 1;
+      const gr = mat.color ? mat.color.g : 1;
+      const b = mat.color ? mat.color.b : 1;
+      for (let i = 0; i < vCount; i++) {
+        const i3 = i * 3;
+        colors[i3] = r;
+        colors[i3 + 1] = gr;
+        colors[i3 + 2] = b;
+      }
+
+      const cleanGeo = new THREE.BufferGeometry();
+      cleanGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos.array), 3));
+      cleanGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(g.getAttribute('normal').array), 3));
+      cleanGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      g.dispose();
+
+      bucket.geos.push(cleanGeo);
+      toRemove.push(node);
+    }
+
+    const children = node.children;
+    if (children && children.length > 0) {
+      for (let i = 0; i < children.length; i++) {
+        visit(children[i]);
+      }
+    }
+  }
+
+  visit(group);
 
   toRemove.forEach((m) => {
     if (m.parent) m.parent.remove(m);
   });
 
   let afterCount = 0;
-  buckets.forEach(({ material, geos, castShadow, receiveShadow }) => {
-    if (!geos.length) return;
-    const merged = BufferGeometryUtils.mergeGeometries(geos, false);
+  buckets.forEach((bucket) => {
+    if (!bucket.geos.length) return;
+    const merged = BufferGeometryUtils.mergeGeometries(bucket.geos, false);
+    for (let i = 0; i < bucket.geos.length; i++) {
+      bucket.geos[i].dispose();
+    }
     if (!merged) return;
-    const mesh = new THREE.Mesh(merged, material);
-    mesh.castShadow = castShadow;
-    mesh.receiveShadow = receiveShadow;
-    mesh.matrixAutoUpdate = false;
+
+    const mergedMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      roughness: bucket.roughness,
+      metalness: bucket.metalness,
+      emissive: new THREE.Color(bucket.emissiveHex),
+      emissiveIntensity: bucket.emissiveIntensity,
+      flatShading: bucket.flatShading,
+      transparent: bucket.transparent,
+      opacity: bucket.opacity,
+      side: bucket.side
+    });
+    const mesh = new THREE.Mesh(merged, mergedMat);
+    mesh.castShadow = bucket.castShadow;
+    mesh.receiveShadow = bucket.receiveShadow;
+    if (!localSpace) mesh.matrixAutoUpdate = false;
     mesh.userData.baked = true;
-    rootGroup.add(mesh);
+    group.add(mesh);
     afterCount++;
   });
 
   const reductionPct = beforeCount > 0 ? Math.round(((beforeCount - afterCount) / beforeCount) * 1000) / 10 : 0;
   const stats = { beforeCount, afterCount, reductionPct };
-  if (typeof window !== 'undefined') {
+  if (updateMetrics && typeof window !== 'undefined') {
     window.__ISLAND_BAKE_STATS__ = stats;
   }
   return stats;
+}
+
+function bakeStaticGroup(rootGroup) {
+  return bakeGroupVertexColor(rootGroup, { localSpace: false, updateMetrics: true });
+}
+
+function bakeSubGroup(targetGroup) {
+  return bakeGroupVertexColor(targetGroup, { localSpace: true, updateMetrics: false });
 }
 
 class BwyIsland3DEngine {
@@ -97,6 +199,12 @@ class BwyIsland3DEngine {
     this.treasuresData = opts.treasuresData;
     this.onSelectTarget = opts.onSelectTarget || (() => {});
     this.onCollectTreasure = opts.onCollectTreasure || (() => {});
+    this.onBuildComplete = opts.onBuildComplete || (() => {});
+    this._pendingCollectedTreasures = new Set();
+    this._bakeTotals = { beforeCount: 0, afterCount: 0, reductionPct: 0 };
+    if (typeof window !== 'undefined') {
+      window.__ISLAND_READY__ = false;
+    }
 
     this.materials = new Map();
     this.interactiveHitboxes = [];
@@ -121,6 +229,14 @@ class BwyIsland3DEngine {
     this.pointerDownPos = { x: 0, y: 0 };
     this.raycaster = new THREE.Raycaster();
     this.pointerNDC = new THREE.Vector2();
+    this._labelTempV = new THREE.Vector3();
+    this._tmpTrainCamPos = new THREE.Vector3();
+    this._tmpTrainLookAt = new THREE.Vector3();
+    this._labelsDirty = true;
+    this._lastCamSig = '';
+    this._canvasRect = null;
+    this._pointerMoveRaf = 0;
+    this._pendingPointerClient = null;
 
     this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.prefersReducedMotion = this.reducedMotionQuery.matches;
@@ -134,18 +250,64 @@ class BwyIsland3DEngine {
     this.zonesBuilder = typeof window.BwyZoneDioramaBuilder === 'function' ? new window.BwyZoneDioramaBuilder(this) : null;
     this.buildBaseParkIsland();
     this.buildBwyHotAirBalloonHub();
-    if (this.zonesBuilder) this.zonesBuilder.buildAll();
-    this.buildThemeParkTrain();
-    this.buildTreasureMarkers();
-    if (this.carnival) this.carnival.buildAll();
-    if (this.npcs) this.npcs.build();
-
-    this.bakeStats = bakeStaticGroup(this.staticRoot);
-    window.__ISLAND_METRICS__ = this.bakeStats;
+    this._accumulateBake(bakeStaticGroup(this.staticRoot));
     this.buildDomLabels();
     this.setTimeOfDay(this.timeMode);
     this.bindEvents();
     this.startLoop();
+
+    this._scheduleBuildStep(() => {
+      if (this.zonesBuilder) {
+        this.zonesBuilder.buildZonesBatch(this.zonesData.slice(0, 5));
+        this._accumulateBake(bakeStaticGroup(this.staticRoot));
+      }
+      this._scheduleBuildStep(() => {
+        if (this.zonesBuilder) {
+          this.zonesBuilder.buildZonesBatch(this.zonesData.slice(5, 9));
+          this._accumulateBake(bakeStaticGroup(this.staticRoot));
+        }
+        this._scheduleBuildStep(() => {
+          if (this.zonesBuilder) {
+            this.zonesBuilder.buildZonesBatch(this.zonesData.slice(9));
+          }
+          this.buildThemeParkTrain();
+          this.buildTreasureMarkers();
+          this._accumulateBake(bakeStaticGroup(this.staticRoot));
+          this._scheduleBuildStep(() => {
+            if (this.carnival) this.carnival.buildAll();
+            if (this.npcs) this.npcs.build();
+            this._accumulateBake(bakeStaticGroup(this.staticRoot));
+            this.setTimeOfDay(this.timeMode);
+            this._pendingCollectedTreasures.forEach((tid) => {
+              const hitbox = this.treasureMeshes.get(tid);
+              if (hitbox) hitbox.userData.collected = true;
+            });
+            if (typeof window !== 'undefined') {
+              window.__ISLAND_READY__ = true;
+            }
+            this.onBuildComplete();
+          });
+        });
+      });
+    });
+  }
+
+  _scheduleBuildStep(fn) {
+    requestAnimationFrame(() => setTimeout(fn, 0));
+  }
+
+  _accumulateBake(stats) {
+    if (!stats) return;
+    this._bakeTotals.beforeCount += stats.beforeCount || 0;
+    this._bakeTotals.afterCount += stats.afterCount || 0;
+    const before = this._bakeTotals.beforeCount;
+    const after = this._bakeTotals.afterCount;
+    this._bakeTotals.reductionPct = before > 0 ? Math.round(((before - after) / before) * 1000) / 10 : 0;
+    this.bakeStats = { ...this._bakeTotals };
+    if (typeof window !== 'undefined') {
+      window.__ISLAND_BAKE_STATS__ = this.bakeStats;
+      window.__ISLAND_METRICS__ = this.bakeStats;
+    }
   }
 
   /**
@@ -193,7 +355,10 @@ class BwyIsland3DEngine {
       antialias: true,
       powerPreference: 'high-performance'
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const isMobileDevice =
+      window.innerWidth <= 768 ||
+      (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2));
     this.renderer.setSize(w, h, false);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -216,7 +381,8 @@ class BwyIsland3DEngine {
     this.sunLight = new THREE.DirectionalLight('#fff2d6', 1.65);
     this.sunLight.position.set(28, 42, 24);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(2048, 2048);
+    const shadowSize = isMobileDevice ? 1024 : 2048;
+    this.sunLight.shadow.mapSize.set(shadowSize, shadowSize);
     this.sunLight.shadow.camera.near = 5;
     this.sunLight.shadow.camera.far = 110;
     const d = 34;
@@ -230,6 +396,11 @@ class BwyIsland3DEngine {
     this.fillLight = new THREE.DirectionalLight('#9ad1f5', 0.45);
     this.fillLight.position.set(-24, 18, -20);
     this.scene.add(this.fillLight);
+
+    const centralBurnerLight = new THREE.PointLight('#ffb347', 6.5, 28, 1.4);
+    centralBurnerLight.position.set(0, 5.2, 2.2);
+    this.scene.add(centralBurnerLight);
+    this.nightLights.push(centralBurnerLight);
 
     this.staticRoot = new THREE.Group();
     this.dynamicRoot = new THREE.Group();
@@ -496,11 +667,6 @@ class BwyIsland3DEngine {
     flameMesh.position.y = -3.6;
     balloonGroup.add(flameMesh);
 
-    const burnerLight = new THREE.PointLight('#ff9f43', 1.8, 18);
-    burnerLight.position.set(0, -3.5, 0);
-    balloonGroup.add(burnerLight);
-    this.nightLights.push(burnerLight);
-
     // 藤編竹籃 (Wicker Basket)
     const basketGroup = new THREE.Group();
     basketGroup.position.y = -5.45;
@@ -537,6 +703,7 @@ class BwyIsland3DEngine {
 
     balloonGroup.add(basketGroup);
     this.dynamicRoot.add(balloonGroup);
+    bakeSubGroup(balloonGroup);
     this.animated.mainBalloon = balloonGroup;
 
     // 註冊主熱氣球點擊 Hitbox
@@ -555,10 +722,11 @@ class BwyIsland3DEngine {
       mini.userData.baseY = spec.y;
       mini.userData.phase = spec.phase;
       this.dynamicRoot.add(mini);
-      this.animated.miniBalloons.push(mini);
       if (idx === 0) {
         this.registerTreasureHitbox('egg-01', 1.5, new THREE.Vector3(0, 0, 0), mini, false);
       }
+      bakeSubGroup(mini);
+      this.animated.miniBalloons.push(mini);
     });
   }
 
@@ -690,6 +858,7 @@ class BwyIsland3DEngine {
     train.add(car1, car2);
 
     this.dynamicRoot.add(train);
+    bakeSubGroup(train);
     this.animated.trainGroup = train;
   }
 
@@ -726,9 +895,12 @@ class BwyIsland3DEngine {
    * 標記彩蛋為已收集的視覺狀態（維持本體造型清爽，不加蓋遮擋物）
    */
   markTreasureCollectedVisual(treasureId, collected = true) {
+    if (!collected) return;
+    this._pendingCollectedTreasures.add(treasureId);
     const hitbox = this.treasureMeshes.get(treasureId);
-    if (!hitbox || !collected) return;
-    hitbox.userData.collected = true;
+    if (hitbox) {
+      hitbox.userData.collected = true;
+    }
   }
 
   /**
@@ -797,6 +969,7 @@ class BwyIsland3DEngine {
       this.labelsLayer.appendChild(btn);
       this.labelElements.set(item.id, { el: btn, pill: pillSpan, anchor: item.anchor, width: 0, height: 0, visible: true });
     });
+    this._labelsDirty = true;
   }
 
   /**
@@ -808,6 +981,13 @@ class BwyIsland3DEngine {
     const h = this.canvas.clientHeight;
     if (w <= 0 || h <= 0) return;
 
+    const cp = this.camera.position;
+    const cq = this.camera.quaternion;
+    const camSig = `${cp.x.toFixed(4)}_${cp.y.toFixed(4)}_${cp.z.toFixed(4)}_${cq.x.toFixed(4)}_${cq.y.toFixed(4)}_${cq.z.toFixed(4)}_${cq.w.toFixed(4)}_${w}_${h}`;
+    if (!this._labelsDirty && camSig === this._lastCamSig) return;
+    this._lastCamSig = camSig;
+    this._labelsDirty = false;
+
     if (this._lastLabelViewportW !== w) {
       this._lastLabelViewportW = w;
       this.labelElements.forEach((entry) => {
@@ -816,7 +996,7 @@ class BwyIsland3DEngine {
       });
     }
 
-    const tempV = new THREE.Vector3();
+    const tempV = this._labelTempV;
     const camPos = this.camera.position;
     const candidates = [];
 
@@ -967,6 +1147,7 @@ class BwyIsland3DEngine {
       el.classList.toggle('is-active', id === activeId);
       el.classList.toggle('is-featured', id === featuredId);
     });
+    this._labelsDirty = true;
   }
 
   /**
@@ -1031,7 +1212,7 @@ class BwyIsland3DEngine {
         sunColor: '#ffb482',
         sunInt: 1.35,
         sunPos: [32, 22, 18],
-        nightGlow: 0.5
+        nightGlow: 1.6
       },
       day: {
         bg: '#133a5c',
@@ -1051,11 +1232,11 @@ class BwyIsland3DEngine {
         deepSea: '#182b47',
         hemiSky: '#ffd1a9',
         hemiGround: '#8c583a',
-        hemiInt: 0.85,
+        hemiInt: 0.9,
         sunColor: '#ff7f50',
         sunInt: 1.25,
         sunPos: [-30, 18, 22],
-        nightGlow: 1.6
+        nightGlow: 4.2
       },
       night: {
         bg: '#081326',
@@ -1063,11 +1244,11 @@ class BwyIsland3DEngine {
         deepSea: '#09182e',
         hemiSky: '#5878c8',
         hemiGround: '#1a2335',
-        hemiInt: 0.62,
+        hemiInt: 0.78,
         sunColor: '#93c5fd',
-        sunInt: 0.56,
+        sunInt: 0.66,
         sunPos: [-20, 35, -18],
-        nightGlow: 2.8
+        nightGlow: 6.5
       }
     };
 
@@ -1105,26 +1286,36 @@ class BwyIsland3DEngine {
       }
     });
 
+    this._canvasRect = this.canvas.getBoundingClientRect();
+
     this.canvas.addEventListener('pointerdown', (e) => {
+      this._canvasRect = this.canvas.getBoundingClientRect();
       this.pointerDownPos.x = e.clientX;
       this.pointerDownPos.y = e.clientY;
     });
 
     this.canvas.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
-      const rect = this.canvas.getBoundingClientRect();
-      this.pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      this.pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      this.raycaster.setFromCamera(this.pointerNDC, this.camera);
-      const hits = this.raycaster.intersectObjects(this.interactiveHitboxes, false);
-      this.canvas.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+      this._pendingPointerClient = { x: e.clientX, y: e.clientY };
+      if (this._pointerMoveRaf) return;
+      this._pointerMoveRaf = requestAnimationFrame(() => {
+        this._pointerMoveRaf = 0;
+        const pt = this._pendingPointerClient;
+        const rect = this._canvasRect || this.canvas.getBoundingClientRect();
+        if (!pt || rect.width <= 0 || rect.height <= 0) return;
+        this.pointerNDC.x = ((pt.x - rect.left) / rect.width) * 2 - 1;
+        this.pointerNDC.y = -((pt.y - rect.top) / rect.height) * 2 + 1;
+        this.raycaster.setFromCamera(this.pointerNDC, this.camera);
+        const hits = this.raycaster.intersectObjects(this.interactiveHitboxes, false);
+        this.canvas.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+      });
     });
 
     this.canvas.addEventListener('pointerup', (e) => {
       const dist = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
       if (dist > 6) return; // 拖曳旋轉不觸發點擊
 
-      const rect = this.canvas.getBoundingClientRect();
+      const rect = this._canvasRect || this.canvas.getBoundingClientRect();
       this.pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       this.pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
@@ -1147,9 +1338,15 @@ class BwyIsland3DEngine {
   handleResize() {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
+    const isMobileDevice =
+      window.innerWidth <= 768 ||
+      (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2));
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+    this._canvasRect = this.canvas.getBoundingClientRect();
+    this._labelsDirty = true;
   }
 
   startLoop() {
@@ -1214,11 +1411,10 @@ class BwyIsland3DEngine {
 
           if (this.animated.followTrain && !this.cameraFlight) {
             const camAngle = this.animated.trainAngle - 0.48;
-            this.camera.position.lerp(
-              new THREE.Vector3(Math.cos(camAngle) * 18.5, 6.8, Math.sin(camAngle) * 18.5),
-              0.08
-            );
-            this.controls.target.lerp(new THREE.Vector3(tx, 1.4, tz), 0.12);
+            this._tmpTrainCamPos.set(Math.cos(camAngle) * 18.5, 6.8, Math.sin(camAngle) * 18.5);
+            this._tmpTrainLookAt.set(tx, 1.4, tz);
+            this.camera.position.lerp(this._tmpTrainCamPos, 0.08);
+            this.controls.target.lerp(this._tmpTrainLookAt, 0.12);
           }
         }
       }
@@ -1240,5 +1436,6 @@ class BwyIsland3DEngine {
 }
 
   window.bakeStaticGroup = bakeStaticGroup;
+  window.bakeSubGroup = bakeSubGroup;
   window.BwyIsland3DEngine = BwyIsland3DEngine;
 };

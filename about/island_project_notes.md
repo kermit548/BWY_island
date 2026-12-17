@@ -1,6 +1,6 @@
 # 清大福青社學習主軸探索樂園（你在福青社都學什麼？）：3D 互動微縮專案紀錄 (island_project_notes.md)
 
-最後更新時間：2026-12-16 23:28 ｜ 目前狀態：Stage 29 模組拆分與標準腳本命名完成並通過雙端驗證（尚未 commit / push / 部署，待使用者檢視 diff 核准；Stage 28 `f4ceb2a` 與標題更新 `c5579a4` 已推送至 GitHub `main` 並部署至 Cloudflare Workers）
+最後更新時間：2026-12-17 11:20 ｜ 目前狀態：Stage 30 效能加速三階段實作與雙端驗證完成（尚未 commit / push / 部署，待使用者檢視 diff 與實測數據核准；Stage 29 `10382bb`、`.gitattributes` LF 正規化 `4da6eb7` 已推送至 GitHub `main` 並部署至 Cloudflare Workers）
 
 ---
 
@@ -15,8 +15,8 @@
 | **空間比喻模型** | 06 主題遊樂園（中央福青熱氣球廣場 × 主題微縮園區） |
 | **前端技術棧** | 原生 ES Modules + Three.js 0.170.0 CDN importmap |
 | **主入口檔案** | `index.html` |
-| **最新完成階段** | #29 Stage 29（完成 `island-zones.js` 拆出及跨專案腳本定義標準化：`island-data.js`、`island-ui.js`、`island-world.js`、`island-zones.js`、`island-npc.js`、`island-effects.js`，HUB 保留於 `island-world.js`，待使用者檢視 `git diff` 後核准 commit / push / 部署；前期已部署 `c5579a4` 網頁標題、`f4ceb2a` Stage 28 + `island-npc.js`、`213101b` Stage 27） |
-| **接手下一步指引** | 等待使用者檢視 Stage 29 diff 並指示後執行 `git commit`、`git push` 與 Cloudflare Workers 部署（工作區無其他待辦項目） |
+| **最新完成階段** | #30 Stage 30（完成三階段效能加速實作：Phase 1 `three.module.min.js`／SVG favicon／延後 GTM／`_headers` 快取／12→2 `PointLight`／手機自適應 `1024` 陰影與 `1.5` DPR／標籤矩陣髒檢查與 rAF 節流；Phase 2 頂點色批次烘焙 `bakeSubGroup`＋低複雜度 NPC 關閉 120 真實陰影與上半身合併；Phase 3 分幀漸進啟動與 `window.__ISLAND_READY__`；待使用者檢視 diff 與數據後核准 commit／push／部署） |
+| **接手下一步指引** | 等待使用者檢視 Stage 30 `git diff` 與實測數據並指示後執行 `git commit`、`git push` 與 Cloudflare Workers 部署（工作區無其他待辦項目） |
 
 ---
 
@@ -61,3 +61,4 @@
 | 61 | Stage 27<br>GTM 自訂事件追蹤與 112 學年社課收合呈現（`stage27-content-plan-2026-12-15`） | 1. 於 `assets/island/island-app.js` 實作四項 GTM `dataLayer.push` 自訂事件（`copy_pitch` 僅於剪貼簿寫入成功送出、`open_zone` 區分 `map_label`/`list`/`quiz`/`prev_next`/`search` 且首頁預設 HUB 載入不送、`click_contact` 追蹤私訊小編、`click_external` 僅記網域與按鈕文字，均不含個資與複製內容）；2. 解析 `112-1.csv`、`112-2.csv` 全部 28 筆相簿連結（實測 HTTP 200）與 3 筆無相簿課程（`10/04`、`12/13`、`05/22`），依主題歸區至 HUB、Z01、Z05、Z06、Z08，預設僅顯示 `113-1` 起各學期並將 112 學年及更早紀錄收合於「查看更早紀錄」展開／收合按鈕（≥44px、鍵盤可操作、最新在前）；3. 更新 `about/island_project_notes.md` 紀錄與交接快照（含 Stage 26 `9442614`、Z09 `69fcc2e`、Z02 `2b78c9b` 與 Stage 27）。 | 執行 Stage 27 計劃（代號 stage27-content-plan-2026-12-15），共 3 項 |
 | 62 | Stage 28<br>Z07 天空之旅露天音樂台新增 GCM SoundCloud 點擊載入音樂卡（`gcmSoundCloud`） | 1. 經評估不移植天空之島右下角浮動 YouTube 自動播放 BGM，改採 Z07 音樂台限定之方案 A；2. 於 `assets/island/island-data.js` Z07 新增 `gcmSoundCloud`（`GCM official · 2026大專營供燈祈福音樂會`，`height: 240`）；3. 於 `assets/island/island-app.js` `#detail-gcm-list` 頂部以 XSS-safe 方式渲染「▶️ 載入 SoundCloud 音樂播放器（點擊後載入）」卡片按鈕，未點擊前零 SoundCloud 請求、點擊後載入 `height="240"`、`loading="lazy"` 與 `title` 屬性 `iframe`，切換離開 Z07 時自動清空卸載 `iframe` 停止播放；4. 於 `assets/island/island.css` 新增 `.gcm-soundcloud-*` 樣式，按鈕維持 ≥44 px 與 `#c4492d`／白字 4.84:1 對比度，署名改用 `--text-secondary`、`0.78rem` 與 `rel="noopener noreferrer"`（並整合 `click_external` 追蹤）；5. 通過桌機 `1440×900`、手機 `390×844` 與 `360×780` Playwright 雙端驗證。 | 採用位置 1，並一併修正三項建議微調事宜，縮減高度（如 height="240"）：只在點擊後才向 SoundCloud 發送請求，對手機載入效能最友善；本項新增音樂卡加入作為 Stage 28 |
 | 63 | Stage 29<br>3D 模組瘦身與腳本命名標準化：拆出 `island-zones.js`（HUB 留於 `island-world.js`）並統一 6 支 JS 檔名 | 1. 補記 Stage 28（`f4ceb2a`）抽離 `assets/island/island-npc.js`（270 行）接手 20 位動態 NPC，及 `c5579a4` 更新網頁標題為「福青遊樂園 \| 在這裡可以學什麼？」；2. Stage 29 保留中央 HUB 熱氣球廣場（含彩蛋 `#01`、`#02`）於核心引擎檔（瘦身至 1,244 行）以利日後漸進式優先載入擴充，並將 Z01–Z10、彩蛋 `#03`–`#12` 及清華胖達抽離至 `assets/island/island-zones.js`（`BwyZoneDioramaBuilder`，1,379 行）；3. 依跨專案標準更名：`island-app.js`→`island-ui.js`（1,681 行）、`island-3d.js`→`island-world.js`（1,244 行）、`island-carnival.js`→`island-effects.js`（1,585 行），並更新 `index.html` 與文件標頭；4. 通過 `node --check` 與桌機 `1440×900`／手機 `390×844` Playwright 回歸驗證，`window.__ISLAND_METRICS__` 維持 `beforeCount: 793`、`afterCount: 109`、`reductionPct: 86.3%`。 | 請按照 Hub 留在 island-3d.js 進行計劃中的拆分<br>進行兩個專案的腳本定義標準化... |
+| 64 | Stage 30<br>效能加速三階段實作（`stage30-layout-plan-2026-12-17.md`）：網路快取、光源精簡、頂點色批次烘焙、低複雜度 NPC 與分幀漸進啟動 | 1. **Phase 1**：`index.html` 改用 `three.module.min.js`、補 inline SVG favicon 消除 404、`gtm.js` 延後至 `load` + `requestIdleCallback(2000)`、7 支本機資源加 `?v=stage30`（實測 `file://` 直接開啟零報錯），並新增 `_headers` 啟用 `/assets/island/*` `immutable` 快取；`island-world.js`／`island-effects.js` 將 12 盞 `PointLight` 精簡為 2 盞（全場景光源 15→5），行動端自適應陰影 `1024×1024` 與 DPR 上限 `1.5`，新增標籤矩陣髒檢查、`pointermove` rAF 節流及預配置向量／矩陣；2. **Phase 2**：`bakeStaticGroup` 與共用 `bakeSubGroup` 改以頂點色（`vertexColors: true`）分桶合併（`staticRoot` 109→52、HUB 氣球 109→5、摩天輪 90→40、木馬 100→20、Z10 浮島 43→8、海盜船 22→9），NPC 採低複雜度方案移除 120 個真實 `castShadow` 並合併靜態上半身（全場景陰影投射 212→16、Draw Calls 桌機 711→291／手機 184）；3. **Phase 3**：分 5 幀（Frame 0–4）漸進建置外環分區與嘉年華設施並延後回放彩蛋狀態，設 `window.__ISLAND_READY__ = true`；4. Playwright 雙端（`1440×900`／`390×844`／`360×780`）與 `file://` 實測零錯誤、`60 fps`、手機觸控目標全 ≥44px、12 彩蛋／20 NPC／4 項 GTM 事件／4 時段與 11 區視覺截圖全部通過（本機桌機 TBT 2,002→1,150 ms、手機 TBT 495→212/102 ms）。 | 執行 Stage 30 效能加速計劃（三階段全做、NPC 低複雜度方案、手機自適應畫質） |

@@ -66,15 +66,15 @@ window.__initBwyNpcModule = function (THREE) {
       const hairPalette = [0x231b16, 0x3d281d, 0x1a1a1a, 0x4d3423];
 
       this.npcMatPool = {
-        skin: new THREE.MeshStandardMaterial({ color: 0xf4ccb0, roughness: 0.72 }),
+        skin: new THREE.MeshStandardMaterial({ color: 0xf4ccb0, roughness: 0.74 }),
         pantsStudent: new THREE.MeshStandardMaterial({ color: 0x303c52, roughness: 0.85 }),
         pantsInstructor: new THREE.MeshStandardMaterial({ color: 0x1c212b, roughness: 0.85 }),
         glasses: new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.25, metalness: 0.65 }),
         folder: new THREE.MeshStandardMaterial({ color: 0xf6c945, roughness: 0.55 }),
         shadow: new THREE.MeshBasicMaterial({ color: 0x0b1710, transparent: true, opacity: 0.24, depthWrite: false }),
         shirts: shirtPalette.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.74 })),
-        coats: coatPalette.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.68 })),
-        hairs: hairPalette.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.82 }))
+        coats: coatPalette.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.74 })),
+        hairs: hairPalette.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.74 }))
       };
     }
 
@@ -96,10 +96,10 @@ window.__initBwyNpcModule = function (THREE) {
       const pantsMat = isInstructor ? M.pantsInstructor : M.pantsStudent;
       const legL = new THREE.Mesh(G.leg, pantsMat);
       legL.position.set(-0.075, 0.42, 0);
-      legL.castShadow = true;
+      legL.userData.noBake = true;
       const legR = new THREE.Mesh(G.leg, pantsMat);
       legR.position.set(0.075, 0.42, 0);
-      legR.castShadow = true;
+      legR.userData.noBake = true;
       body.add(legL, legR);
 
       const topMat = isInstructor
@@ -107,20 +107,18 @@ window.__initBwyNpcModule = function (THREE) {
         : M.shirts[colorIndex % M.shirts.length];
       const torso = new THREE.Mesh(isInstructor ? G.torsoInstructor : G.torsoStudent, topMat);
       torso.position.y = isInstructor ? 0.63 : 0.65;
-      torso.castShadow = true;
       body.add(torso);
 
       const armL = new THREE.Mesh(G.arm, topMat);
       armL.position.set(-0.205, 0.84, 0);
-      armL.castShadow = true;
+      armL.userData.noBake = true;
       const armR = new THREE.Mesh(G.arm, topMat);
       armR.position.set(0.205, 0.84, 0);
-      armR.castShadow = true;
+      armR.userData.noBake = true;
       body.add(armL, armR);
 
       const head = new THREE.Mesh(G.head, M.skin);
       head.position.y = 1.02;
-      head.castShadow = true;
       body.add(head);
 
       const hair = new THREE.Mesh(G.hairCap, M.hairs[colorIndex % M.hairs.length]);
@@ -137,6 +135,10 @@ window.__initBwyNpcModule = function (THREE) {
         folder.position.set(0.05, -0.28, 0.06);
         folder.rotation.x = 0.25;
         armR.add(folder);
+      }
+
+      if (typeof window.bakeSubGroup === 'function') {
+        window.bakeSubGroup(body);
       }
 
       return { root, body, legL, legR, armL, armR, isInstructor };
