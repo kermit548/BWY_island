@@ -203,10 +203,16 @@ body {
 .brand-subtitle {
   margin: 2px 0 0;
   font-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.85rem);
+  line-height: 1.35;
   color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+}
+
+.hud-primary-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 
 .hud-toolbar-group,
@@ -271,6 +277,18 @@ body {
   background: var(--accent-gold);
   color: #3b2a1e;
   border-color: #d9a71c;
+}
+
+.hud-btn-fb {
+  background: #1565d8;
+  color: #ffffff;
+  border-color: #0f4fb0;
+  text-decoration: none;
+}
+
+.hud-btn-fb:hover {
+  background: #0f52b5;
+  border-color: #0b3d8a;
 }
 
 .hud-btn-entry,
@@ -1756,11 +1774,18 @@ html[data-theme="night"] .vision-card h4 {
     display: contents;
   }
 
-  .hud-quiz-btn {
+  .hud-primary-cta {
     order: 2;
-    flex: 0 0 auto;
-    padding: 5px 9px;
-    font-size: 0.72rem;
+    flex: 1 0 100%;
+    display: flex;
+    gap: 6px;
+  }
+
+  .hud-primary-cta .hud-quiz-btn,
+  .hud-primary-cta .hud-messenger-btn {
+    flex: 1 1 0;
+    padding: 6px 10px;
+    font-size: 0.78rem;
   }
 
   .hud-actions-scroll {
@@ -1859,6 +1884,130 @@ html[data-theme="night"] .vision-card h4 {
     height: 4px;
     border-radius: var(--radius-pill);
     background: rgba(138, 114, 92, 0.45);
+  }
+}
+
+/* Skeleton 骨架載入狀態（依 modern-web-guidance skeleton 規範） */
+.skeleton[aria-busy="true"] {
+  --skeleton-tone: rgba(130, 118, 104, 0.24);
+  --skeleton-tone: color-mix(in oklab, var(--surface-card-strong) 82%, var(--text-primary));
+  --skeleton-highlight: rgba(255, 255, 255, 0.35);
+  --skeleton-highlight: color-mix(in oklab, var(--surface-card-strong) 92%, var(--text-primary));
+}
+
+.skeleton[aria-busy="true"] :is(p, h4) {
+  --bar-height: 1.25cap;
+  --bar-radius: calc(var(--bar-height) / 4);
+  --bar-gap: calc(1lh - var(--bar-height));
+  display: block;
+  min-block-size: calc(var(--lines, 1) * 1lh);
+  overflow: hidden;
+  user-select: none;
+  color: transparent;
+  background-color: var(--skeleton-tone);
+  border-radius: var(--bar-radius);
+}
+
+.skeleton[aria-busy="true"] h4 {
+  --lines: 1;
+  width: 72%;
+}
+
+.skeleton[aria-busy="true"] p {
+  --lines: 2;
+}
+
+.skeleton[aria-busy="true"] .skill-badge {
+  color: transparent;
+  border-color: transparent;
+  background-image: none;
+  user-select: none;
+  background-color: var(--skeleton-tone);
+}
+
+@supports (clip-path: shape(from 0 0, close)) {
+  .skeleton[aria-busy="true"] :is(p, h4) {
+    border-radius: 0;
+  }
+  .skeleton[aria-busy="true"] h4 {
+    width: 100%;
+    --bars: shape(from var(--bar-radius) 0,
+      hline to calc(72% - var(--bar-radius)),
+      arc to 72% var(--bar-radius) of var(--bar-radius) var(--bar-radius) cw,
+      vline to calc(var(--bar-height) - var(--bar-radius)),
+      arc to calc(72% - var(--bar-radius)) var(--bar-height) of var(--bar-radius) var(--bar-radius) cw,
+      hline to var(--bar-radius),
+      arc to 0 calc(var(--bar-height) - var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+      vline to var(--bar-radius),
+      arc to var(--bar-radius) 0 of var(--bar-radius) var(--bar-radius) cw,
+      close);
+    clip-path: var(--bars);
+  }
+  .skeleton[aria-busy="true"] p {
+    --y0: calc(var(--bar-gap) / 2);
+    --y1: calc(1lh + var(--bar-gap) / 2);
+    --bars: shape(
+      from var(--bar-radius) var(--y0),
+      hline to calc(100% - var(--bar-radius)),
+      arc to 100% calc(var(--y0) + var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+      vline to calc(var(--y0) + var(--bar-height) - var(--bar-radius)),
+      arc to calc(100% - var(--bar-radius)) calc(var(--y0) + var(--bar-height)) of var(--bar-radius) var(--bar-radius) cw,
+      hline to var(--bar-radius),
+      arc to 0 calc(var(--y0) + var(--bar-height) - var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+      vline to calc(var(--y0) + var(--bar-radius)),
+      arc to var(--bar-radius) var(--y0) of var(--bar-radius) var(--bar-radius) cw,
+      close,
+      move to var(--bar-radius) var(--y1),
+      hline to calc(78% - var(--bar-radius)),
+      arc to 78% calc(var(--y1) + var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+      vline to calc(var(--y1) + var(--bar-height) - var(--bar-radius)),
+      arc to calc(78% - var(--bar-radius)) calc(var(--y1) + var(--bar-height)) of var(--bar-radius) var(--bar-radius) cw,
+      hline to var(--bar-radius),
+      arc to 0 calc(var(--y1) + var(--bar-height) - var(--bar-radius)) of var(--bar-radius) var(--bar-radius) cw,
+      vline to calc(var(--y1) + var(--bar-radius)),
+      arc to var(--bar-radius) var(--y1) of var(--bar-radius) var(--bar-radius) cw,
+      close
+    );
+    clip-path: var(--bars);
+  }
+}
+
+@supports not (line-clamp: 1) {
+  .skeleton[aria-busy="true"] :is(p, h4) {
+    max-block-size: calc(var(--lines, 1) * 1lh);
+  }
+}
+
+@keyframes bwy-skeleton-shimmer {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton[aria-busy="true"] :is(p, h4, .skill-badge) {
+    background-image: linear-gradient(
+      110deg,
+      transparent 20%,
+      var(--skeleton-highlight) 50%,
+      transparent 80%
+    );
+    background-size: 200% 100%;
+    background-attachment: fixed;
+    animation: bwy-skeleton-shimmer 1.6s linear infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .skeleton[aria-busy="true"] {
+    --skeleton-tone: GrayText;
+    --skeleton-highlight: GrayText;
+  }
+  .skeleton[aria-busy="true"] :is(p, h4, .skill-badge) {
+    forced-color-adjust: none;
   }
 }
 

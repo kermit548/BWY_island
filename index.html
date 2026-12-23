@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>福青遊樂園 | 在這裡可以學什麼？</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='26' r='20' fill='%23e26345'/%3E%3Cpath d='M18 14h28v12H18z' fill='%23f5c73b'/%3E%3Crect x='25' y='48' width='14' height='10' rx='3' fill='%23d49b4b'/%3E%3C/svg%3E" />
-  <meta name="description" content="國立清華大學福智青年社（NTHU BWY）3D 互動學習主軸導覽：以福青希望熱氣球為核心，探索西式蔬食快餐館、中式蹭飯團飯館、陽光淨灘海灣、微縮植物園、情緒氣象屋、感恩卡傳郵局、天空之旅音樂台與生命領航摩天輪八大主題園區。" />
+  <meta name="description" content="國立清華大學福智青年社（NTHU BWY）3D 互動學習主軸導覽：以福青希望熱氣球為核心，探索西式蔬食快餐館、中式蹭飯團飯館、陽光淨灘海灣、微縮植物園、情緒氣象屋、感恩卡傳郵局、天空之旅音樂台與生命領航摩天輪等多元主題園區。" />
   <!-- Google Tag Manager / Google Tag -->
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -36,7 +36,7 @@
     })();
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="./assets/island/island.css?v=stage30" />
+  <link rel="stylesheet" href="./assets/island/island.css?v=stage31" />
   <script type="importmap">
     {
       "imports": {
@@ -57,15 +57,28 @@
         </button>
         <div class="brand-titles">
           <h1 class="brand-heading">在福青社可以學什麼？</h1>
-          <p id="season-banner" class="brand-subtitle">成為帶給世界溫暖與希望的人 · 點擊 3D 樂園設施探索十大學習與跨校園區</p>
+          <p id="season-banner" class="brand-subtitle">每週三一起學習成為帶給世界溫暖與希望的人 · 18:30 共餐 · 19:00 社課，可私訊小編確認近期社課</p>
         </div>
       </div>
 
       <div class="hud-toolbar-group" role="toolbar" aria-label="3D 樂園視角與互動工具">
-        <button type="button" id="btn-open-quiz" class="hud-btn hud-btn-accent hud-quiz-btn" title="30 秒測出最適合你的福青活動">
-          <span aria-hidden="true">🧭</span>
-          <span>適合我的活動</span>
-        </button>
+        <div class="hud-primary-cta">
+          <button type="button" id="btn-open-quiz" class="hud-btn hud-btn-accent hud-quiz-btn" title="30 秒測出最適合你的福青活動">
+            <span aria-hidden="true">🧭</span>
+            <span>適合我的活動</span>
+          </button>
+          <a
+            id="btn-hero-messenger"
+            class="hud-btn hud-btn-fb hud-messenger-btn"
+            href="https://m.me/blisswisdom.nthu"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="私訊清大福青社粉專小編確認近期社課"
+          >
+            <span aria-hidden="true">💬</span>
+            <span>私訊小編</span>
+          </a>
+        </div>
         <div class="hud-actions-scroll">
           <button type="button" id="btn-reset-view" class="hud-btn hud-btn-secondary" title="重置為全島鳥瞰視角">
             <span aria-hidden="true">🗺️</span>
@@ -136,7 +149,7 @@
   </main>
 
   <!-- 左側園區快速導覽與無障礙文字目錄 (<aside>) -->
-  <aside id="directory-drawer" class="directory-drawer" aria-label="主題遊樂園八大園區快速導覽">
+  <aside id="directory-drawer" class="directory-drawer" aria-label="主題遊樂園園區快速導覽">
     <div class="drawer-header">
       <div>
         <h2 class="drawer-title">🎡 樂園導覽地圖</h2>
@@ -197,6 +210,7 @@
     </div>
 
     <div class="detail-scroll-body">
+      <p id="detail-loading-status" class="sr-only" role="status"></p>
       <div class="detail-badge-row">
         <span id="detail-code" class="detail-code-tag">HUB</span>
         <span id="detail-category" class="detail-category-tag">核心地標</span>
@@ -255,7 +269,7 @@
       </div>
 
       <!-- 清大福青歷年真實社課與公開相簿 (113-1 ~ 115-1) -->
-      <section class="detail-section" aria-labelledby="courses-heading">
+      <section id="detail-courses-section" class="detail-section" aria-labelledby="courses-heading">
         <h3 id="courses-heading" class="section-subtitle">📸 清大福青歷年真實社課與活動相簿</h3>
         <div id="detail-courses" class="courses-timeline"></div>
       </section>
@@ -309,7 +323,7 @@
     <div class="dialog-inner">
       <div class="dialog-header">
         <div>
-          <span class="badge-pill badge-camp">Since 1998 · 全球 53 所大學串聯</span>
+          <span class="badge-pill badge-camp">Since 1998 · 全球數十所大學串聯</span>
           <h2 id="about-dialog-title" class="dialog-title">📖 關於清大福智青年社（NTHU BWY）</h2>
         </div>
         <button type="button" class="icon-btn btn-close-dialog" data-close-dialog="about-dialog" aria-label="關閉關於視窗">✕</button>
@@ -347,12 +361,12 @@
   </dialog>
 
   <!-- 雙棲載入架構：支援直接點擊/拖曳 file:// 開啟與 http:// 伺服器開啟 -->
-  <script defer src="./assets/island/island-data.js?v=stage30"></script>
-  <script defer src="./assets/island/island-effects.js?v=stage30"></script>
-  <script defer src="./assets/island/island-npc.js?v=stage30"></script>
-  <script defer src="./assets/island/island-zones.js?v=stage30"></script>
-  <script defer src="./assets/island/island-world.js?v=stage30"></script>
-  <script defer src="./assets/island/island-ui.js?v=stage30"></script>
+  <script defer src="./assets/island/island-data.js?v=stage31"></script>
+  <script defer src="./assets/island/island-effects.js?v=stage31"></script>
+  <script defer src="./assets/island/island-npc.js?v=stage31"></script>
+  <script defer src="./assets/island/island-zones.js?v=stage31"></script>
+  <script defer src="./assets/island/island-world.js?v=stage31"></script>
+  <script defer src="./assets/island/island-ui.js?v=stage31"></script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
