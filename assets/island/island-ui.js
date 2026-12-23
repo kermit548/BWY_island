@@ -17,14 +17,15 @@
     BWY_ZONES,
     BWY_TREASURES,
     BWY_QUIZ_QUESTIONS,
-    BWY_GLOBAL_CLUBS,
-    BWY_SKY_ISLAND_LINK,
     getBwyLiveStatus,
     filterBwyZones,
     doesBwyTargetMatchQuery,
     getBwyCopyPitch,
     computeQuizRecommendation
   } = global.BWY_DATA;
+
+const DETAIL_SCRIPT_URL = './assets/island/island-data-detail.js?v=stage31';
+const ALBUM_CSV_URL = './assets/island/island-data-album.csv?v=stage31';
 
 const STORAGE_KEY_TREASURES = 'bwy_learning_island_treasures_v1';
 const STORAGE_KEY_ONBOARDING = 'bwy_learning_island_onboarding_dismissed_v1';
@@ -95,6 +96,8 @@ class BwyLearningIslandApp {
     this.quizAnswers = BWY_QUIZ_QUESTIONS.map(() => null);
     this.globalClubRegionFilter = 'all';
     this.globalClubSearchQuery = '';
+    this.extendedDataPromise = null;
+    this.lastLoadingStatusMsg = '';
 
     this.cacheDom();
     this.initHeaderStatus();
@@ -125,6 +128,128 @@ class BwyLearningIslandApp {
 
     this.init3DEngine();
     this.bindUiEvents();
+    this.scheduleExtendedDataPreload();
+  }
+
+  scheduleExtendedDataPreload() {
+    if (global.BWY_DATA.detailLoaded && global.BWY_DATA.albumsLoaded) return;
+    const trigger = () => {
+      this.ensureExtendedDataLoaded().catch(() => {});
+    };
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(trigger, { timeout: 1200 });
+    } else {
+      setTimeout(trigger, 300);
+    }
+  }
+
+  loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[data-dynamic-src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === '1') {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', (err) => reject(err), { once: true });
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.dataset.dynamicSrc = src;
+      s.addEventListener(
+        'load',
+        () => {
+          s.dataset.loaded = '1';
+          resolve();
+        },
+        { once: true }
+      );
+      s.addEventListener('error', (err) => reject(err), { once: true });
+      document.head.appendChild(s);
+    });
+  }
+
+  ensureExtendedDataLoaded() {
+    const data = global.BWY_DATA;
+    if (data.detailLoaded && data.albumsLoaded) return Promise.resolve();
+    if (this.extendedDataPromise) return this.extendedDataPromise;
+
+    this.extendedDataPromise = (async () => {
+      const detailTask = data.detailLoaded
+        ? Promise.resolve()
+        : this.loadScriptOnce(DETAIL_SCRIPT_URL).then(() => {
+            if (!data.detailLoaded && global.__BWY_DETAIL_PAYLOAD__) {
+              data.applyDetailPayload(global.__BWY_DETAIL_PAYLOAD__);
+            }
+          });
+
+      let albumLoadedFromCsv = data.albumsLoaded;
+      const csvTask =
+        data.albumsLoaded || window.location.protocol === 'file:'
+          ? Promise.resolve()
+          : fetch(ALBUM_CSV_URL)
+              .then((res) => {
+                if (!res.ok) throw new Error(`CSV HTTP ${res.status}`);
+                return res.text();
+              })
+              .then((text) => {
+                data.applyAlbumCsv(text);
+                albumLoadedFromCsv = true;
+              })
+              .catch(() => {
+                albumLoadedFromCsv = false;
+              });
+
+      await Promise.all([detailTask, csvTask]);
+
+      if (!albumLoadedFromCsv && !data.albumsLoaded) {
+        const fallbackCsv = global.__BWY_DETAIL_PAYLOAD__ && global.__BWY_DETAIL_PAYLOAD__.albumCsvFallback;
+        if (fallbackCsv) {
+          data.applyAlbumCsv(fallbackCsv);
+        }
+      }
+
+      if (this.dom.detailLoadingStatus) {
+        this.dom.detailLoadingStatus.textContent = '';
+      }
+      this.renderDetailPanel(this.findTargetById(this.activeTargetId), { preserveScroll: true });
+      if (this.searchQuery.trim()) {
+        this.renderDirectoryList();
+        this.syncFilterStateTo3D();
+      }
+      if (this.dom.globalClubsDialog && this.dom.globalClubsDialog.open) {
+        this.renderGlobalClubsDialog();
+      }
+    })();
+
+    return this.extendedDataPromise;
+  }
+
+  announceDetailLoading(message) {
+    const el = this.dom.detailLoadingStatus;
+    if (!el) return;
+    let next = message;
+    if (next === this.lastLoadingStatusMsg) next += '\u00A0';
+    this.lastLoadingStatusMsg = next;
+    el.textContent = next;
+  }
+
+  setSkeletonState(el, isBusy) {
+    if (!el) return;
+    if (isBusy) {
+      el.classList.add('skeleton');
+      el.setAttribute('aria-busy', 'true');
+      el.setAttribute('inert', '');
+      el.setAttribute('aria-hidden', 'true');
+    } else {
+      el.classList.remove('skeleton');
+      el.removeAttribute('aria-busy');
+      el.removeAttribute('inert');
+      el.removeAttribute('aria-hidden');
+    }
   }
 
   cacheDom() {
@@ -147,6 +272,7 @@ class BwyLearningIslandApp {
       btnCloseDirectory: document.getElementById('btn-close-directory'),
       detailDrawer: document.getElementById('detail-drawer'),
       detailScrollBody: document.querySelector('#detail-drawer .detail-scroll-body'),
+      detailLoadingStatus: document.getElementById('detail-loading-status'),
       btnCloseDetail: document.getElementById('btn-close-detail'),
       btnPrevZone: document.getElementById('btn-prev-zone'),
       btnNextZone: document.getElementById('btn-next-zone'),
@@ -173,6 +299,7 @@ class BwyLearningIslandApp {
       detailTimeline: document.getElementById('detail-timeline'),
       detailHighlights: document.getElementById('detail-highlights'),
       detailExtraLinksWrap: document.getElementById('detail-extra-links-wrap'),
+      detailCoursesSection: document.getElementById('detail-courses-section'),
       coursesHeading: document.getElementById('courses-heading'),
       detailCourses: document.getElementById('detail-courses'),
       detailGcmSection: document.getElementById('detail-gcm-section'),
@@ -180,6 +307,7 @@ class BwyLearningIslandApp {
       btnOpenGlobalClubs: document.getElementById('btn-open-global-clubs'),
       btnResetView: document.getElementById('btn-reset-view'),
       btnOpenQuiz: document.getElementById('btn-open-quiz'),
+      btnHeroMessenger: document.getElementById('btn-hero-messenger'),
       btnOpenTreasures: document.getElementById('btn-open-treasures'),
       btnMobileMore: document.getElementById('btn-mobile-more'),
       hudMoreGroup: document.getElementById('hud-more-group'),
@@ -227,12 +355,14 @@ class BwyLearningIslandApp {
     if (this.dom.liveStatusBadge) {
       this.dom.liveStatusBadge.textContent = this.liveStatus.statusBadge;
     }
-    const sloganLine = `${BWY_META.slogan} · ${this.liveStatus.seasonLabel}`;
+    const heroLine =
+      BWY_META.heroSubtitle ||
+      '每週三一起學習成為帶給世界溫暖與希望的人 · 18:30 共餐 · 19:00 社課，可私訊小編確認近期社課';
     if (this.dom.seasonBanner) {
-      this.dom.seasonBanner.textContent = sloganLine;
+      this.dom.seasonBanner.textContent = heroLine;
     }
     if (this.dom.mobileOnboardingSubtitle) {
-      this.dom.mobileOnboardingSubtitle.textContent = sloganLine;
+      this.dom.mobileOnboardingSubtitle.textContent = heroLine;
     }
     this.updateTreasureCounterUI();
   }
@@ -321,6 +451,9 @@ class BwyLearningIslandApp {
 
     this.renderDetailPanel(target);
     this.dom.detailDrawer.classList.add('is-open');
+    if (!global.BWY_DATA.detailLoaded || !global.BWY_DATA.albumsLoaded) {
+      this.ensureExtendedDataLoaded().catch(() => {});
+    }
 
     if (window.innerWidth <= 960 && this.dom.directoryDrawer) {
       this.dom.directoryDrawer.classList.add('is-collapsed');
@@ -487,16 +620,26 @@ class BwyLearningIslandApp {
   /**
    * 渲染右側／底部「你在福青社都學什麼？」詳情抽屜
    */
-  renderDetailPanel(target) {
-    if (this.dom.detailScrollBody) {
+  renderDetailPanel(target, opts = {}) {
+    const prevScroll = opts.preserveScroll && this.dom.detailScrollBody ? this.dom.detailScrollBody.scrollTop : 0;
+    if (this.dom.detailScrollBody && !opts.preserveScroll) {
       this.dom.detailScrollBody.scrollTop = 0;
     }
+    const detailReady = Boolean(global.BWY_DATA.detailLoaded);
+    const albumsReady = Boolean(global.BWY_DATA.albumsLoaded);
+
     this.dom.detailCode.textContent = target.code;
     this.dom.detailCode.style.backgroundColor = target.color;
     this.dom.detailCategory.textContent = target.categoryLabel;
     this.dom.detailTitle.textContent = target.name;
     this.dom.detailMetaphor.textContent = `🎠 3D 樂園場景：${target.metaphor}`;
     this.dom.detailPitch.textContent = target.elevatorPitch;
+
+    if (!detailReady || !albumsReady) {
+      this.announceDetailLoading('正在載入園區詳細介紹與歷年社課紀錄…');
+    } else if (this.dom.detailLoadingStatus && this.dom.detailLoadingStatus.textContent) {
+      this.dom.detailLoadingStatus.textContent = '';
+    }
 
     // 依園區動態調整專屬區塊位置（Z09 置於能力與為什麼之後；其餘維持於介紹卡後）
     if (this.dom.detailSpecialSection && this.dom.detailPitchSection && this.dom.detailWhySection) {
@@ -512,98 +655,132 @@ class BwyLearningIslandApp {
 
     // 核心能力標籤（無標籤項目時自動隱藏該區塊，如 Z10）
     this.dom.detailSkills.textContent = '';
-    const coreSkills = Array.isArray(target.coreSkills) ? target.coreSkills : [];
-    if (this.dom.detailSkillsSection) {
-      this.dom.detailSkillsSection.hidden = coreSkills.length === 0;
+    if (!detailReady) {
+      if (this.dom.detailSkillsSection) {
+        this.dom.detailSkillsSection.hidden = false;
+        this.setSkeletonState(this.dom.detailSkillsSection, true);
+      }
+      ['學習主題載入中', '能力標籤載入中', '活動特色載入中'].forEach((label) => {
+        const chip = document.createElement('span');
+        chip.className = 'skill-badge';
+        chip.textContent = label;
+        this.dom.detailSkills.appendChild(chip);
+      });
+    } else {
+      if (this.dom.detailSkillsSection) {
+        this.setSkeletonState(this.dom.detailSkillsSection, false);
+      }
+      const coreSkills = Array.isArray(target.coreSkills) ? target.coreSkills : [];
+      if (this.dom.detailSkillsSection) {
+        this.dom.detailSkillsSection.hidden = coreSkills.length === 0;
+      }
+      coreSkills.forEach((skill) => {
+        const chip = document.createElement('span');
+        chip.className = 'skill-badge';
+        chip.textContent = `# ${skill}`;
+        this.dom.detailSkills.appendChild(chip);
+      });
     }
-    coreSkills.forEach((skill) => {
-      const chip = document.createElement('span');
-      chip.className = 'skill-badge';
-      chip.textContent = `# ${skill}`;
-      this.dom.detailSkills.appendChild(chip);
-    });
 
     // 為什麼我們學這個 + 亮點清單
-    if (this.dom.detailWhyTitle) {
-      this.dom.detailWhyTitle.textContent = target.whyTitle || '為什麼我們一起學這個？';
-    }
-    this.dom.detailWhy.textContent = '';
-    String(target.whyWeLearn || '')
-      .split(/\n{2,}/)
-      .map((para) => para.trim())
-      .filter(Boolean)
-      .forEach((para) => {
+    if (!detailReady) {
+      this.setSkeletonState(this.dom.detailWhySection, true);
+      if (this.dom.detailWhyTitle) this.dom.detailWhyTitle.textContent = '為什麼我們一起學這個？';
+      this.dom.detailWhy.textContent = '';
+      for (let i = 0; i < 2; i++) {
         const p = document.createElement('p');
         p.className = 'detail-paragraph';
-        p.textContent = para;
+        p.textContent = '正在載入詳細介紹文字內容…';
         this.dom.detailWhy.appendChild(p);
-      });
-    if (this.dom.detailDirectionsWrap && this.dom.detailDirections) {
-      this.dom.detailDirections.textContent = '';
-      const dirItems = Array.isArray(target.whyDirections) ? target.whyDirections : [];
-      if (dirItems.length > 0) {
-        if (this.dom.detailDirectionsTitle) {
-          this.dom.detailDirectionsTitle.textContent = target.whyDirectionsTitle || '';
+      }
+      if (this.dom.detailDirectionsWrap) this.dom.detailDirectionsWrap.hidden = true;
+      if (this.dom.detailWhyLinkWrap) this.dom.detailWhyLinkWrap.hidden = true;
+      if (this.dom.detailTimelineWrap) this.dom.detailTimelineWrap.hidden = true;
+      this.dom.detailHighlights.textContent = '';
+      if (this.dom.detailExtraLinksWrap) this.dom.detailExtraLinksWrap.hidden = true;
+    } else {
+      this.setSkeletonState(this.dom.detailWhySection, false);
+      if (this.dom.detailWhyTitle) {
+        this.dom.detailWhyTitle.textContent = target.whyTitle || '為什麼我們一起學這個？';
+      }
+      this.dom.detailWhy.textContent = '';
+      String(target.whyWeLearn || '')
+        .split(/\n{2,}/)
+        .map((para) => para.trim())
+        .filter(Boolean)
+        .forEach((para) => {
+          const p = document.createElement('p');
+          p.className = 'detail-paragraph';
+          p.textContent = para;
+          this.dom.detailWhy.appendChild(p);
+        });
+      if (this.dom.detailDirectionsWrap && this.dom.detailDirections) {
+        this.dom.detailDirections.textContent = '';
+        const dirItems = Array.isArray(target.whyDirections) ? target.whyDirections : [];
+        if (dirItems.length > 0) {
+          if (this.dom.detailDirectionsTitle) {
+            this.dom.detailDirectionsTitle.textContent = target.whyDirectionsTitle || '';
+          }
+          dirItems.forEach((entry) => {
+            const li = document.createElement('li');
+            li.textContent = entry;
+            this.dom.detailDirections.appendChild(li);
+          });
+          this.dom.detailDirectionsWrap.hidden = false;
+        } else {
+          this.dom.detailDirectionsWrap.hidden = true;
         }
-        dirItems.forEach((entry) => {
-          const li = document.createElement('li');
-          li.textContent = entry;
-          this.dom.detailDirections.appendChild(li);
-        });
-        this.dom.detailDirectionsWrap.hidden = false;
-      } else {
-        this.dom.detailDirectionsWrap.hidden = true;
       }
-    }
-    if (this.dom.detailWhyLinkWrap && this.dom.detailWhyLink) {
-      if (target.whyLink && target.whyLink.url && target.whyLink.label) {
-        this.dom.detailWhyLink.href = target.whyLink.url;
-        this.dom.detailWhyLink.textContent = target.whyLink.label;
-        this.dom.detailWhyLinkWrap.hidden = false;
-      } else {
-        this.dom.detailWhyLink.removeAttribute('href');
-        this.dom.detailWhyLink.textContent = '';
-        this.dom.detailWhyLinkWrap.hidden = true;
+      if (this.dom.detailWhyLinkWrap && this.dom.detailWhyLink) {
+        if (target.whyLink && target.whyLink.url && target.whyLink.label) {
+          this.dom.detailWhyLink.href = target.whyLink.url;
+          this.dom.detailWhyLink.textContent = target.whyLink.label;
+          this.dom.detailWhyLinkWrap.hidden = false;
+        } else {
+          this.dom.detailWhyLink.removeAttribute('href');
+          this.dom.detailWhyLink.textContent = '';
+          this.dom.detailWhyLinkWrap.hidden = true;
+        }
       }
-    }
-    if (this.dom.detailTimelineWrap && this.dom.detailTimeline) {
-      this.dom.detailTimeline.textContent = '';
-      const timelineItems = Array.isArray(target.timeline) ? target.timeline : [];
-      if (timelineItems.length > 0) {
-        timelineItems.forEach((entry) => {
-          const li = document.createElement('li');
-          li.textContent = entry;
-          this.dom.detailTimeline.appendChild(li);
-        });
-        this.dom.detailTimelineWrap.hidden = false;
-      } else {
-        this.dom.detailTimelineWrap.hidden = true;
+      if (this.dom.detailTimelineWrap && this.dom.detailTimeline) {
+        this.dom.detailTimeline.textContent = '';
+        const timelineItems = Array.isArray(target.timeline) ? target.timeline : [];
+        if (timelineItems.length > 0) {
+          timelineItems.forEach((entry) => {
+            const li = document.createElement('li');
+            li.textContent = entry;
+            this.dom.detailTimeline.appendChild(li);
+          });
+          this.dom.detailTimelineWrap.hidden = false;
+        } else {
+          this.dom.detailTimelineWrap.hidden = true;
+        }
       }
-    }
-    this.dom.detailHighlights.textContent = '';
-    (target.highlights || []).forEach((hl) => {
-      const li = document.createElement('li');
-      li.textContent = hl;
-      this.dom.detailHighlights.appendChild(li);
-    });
+      this.dom.detailHighlights.textContent = '';
+      (target.highlights || []).forEach((hl) => {
+        const li = document.createElement('li');
+        li.textContent = hl;
+        this.dom.detailHighlights.appendChild(li);
+      });
 
-    if (this.dom.detailExtraLinksWrap) {
-      this.dom.detailExtraLinksWrap.textContent = '';
-      const extraLinks = Array.isArray(target.extraLinks) ? target.extraLinks : [];
-      if (extraLinks.length > 0) {
-        extraLinks.forEach((entry) => {
-          if (!entry || !entry.url || !entry.label) return;
-          const link = document.createElement('a');
-          link.className = 'course-album-link';
-          link.href = entry.url;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.textContent = entry.label;
-          this.dom.detailExtraLinksWrap.appendChild(link);
-        });
-        this.dom.detailExtraLinksWrap.hidden = this.dom.detailExtraLinksWrap.childElementCount === 0;
-      } else {
-        this.dom.detailExtraLinksWrap.hidden = true;
+      if (this.dom.detailExtraLinksWrap) {
+        this.dom.detailExtraLinksWrap.textContent = '';
+        const extraLinks = Array.isArray(target.extraLinks) ? target.extraLinks : [];
+        if (extraLinks.length > 0) {
+          extraLinks.forEach((entry) => {
+            if (!entry || !entry.url || !entry.label) return;
+            const link = document.createElement('a');
+            link.className = 'course-album-link';
+            link.href = entry.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = entry.label;
+            this.dom.detailExtraLinksWrap.appendChild(link);
+          });
+          this.dom.detailExtraLinksWrap.hidden = this.dom.detailExtraLinksWrap.childElementCount === 0;
+        } else {
+          this.dom.detailExtraLinksWrap.hidden = true;
+        }
       }
     }
 
@@ -617,6 +794,27 @@ class BwyLearningIslandApp {
 
     // 歷年清大福青真實社課與公開相簿時間軸（預設顯示 113 學年起之紀錄，112 學年及更早紀錄收合於「查看更早紀錄」）
     this.dom.detailCourses.textContent = '';
+    if (!albumsReady) {
+      this.setSkeletonState(this.dom.detailCoursesSection, true);
+      for (let i = 0; i < 2; i++) {
+        const card = document.createElement('article');
+        card.className = 'course-card';
+        const h4 = document.createElement('h4');
+        h4.className = 'course-title';
+        h4.textContent = '歷年社課活動標題載入中';
+        const p = document.createElement('p');
+        p.className = 'course-summary';
+        p.textContent = '正在載入活動日期、地點與簡介內容…';
+        card.append(h4, p);
+        this.dom.detailCourses.appendChild(card);
+      }
+      this.renderGcmSection(target);
+      if (opts.preserveScroll && this.dom.detailScrollBody) {
+        this.dom.detailScrollBody.scrollTop = prevScroll;
+      }
+      return;
+    }
+    this.setSkeletonState(this.dom.detailCoursesSection, false);
     const courses = Array.isArray(target.courses) ? [...target.courses] : [];
 
     const buildCourseCard = (course) => {
@@ -714,6 +912,9 @@ class BwyLearningIslandApp {
     }
 
     this.renderGcmSection(target);
+    if (opts.preserveScroll && this.dom.detailScrollBody) {
+      this.dom.detailScrollBody.scrollTop = prevScroll;
+    }
   }
 
   /**
@@ -856,8 +1057,10 @@ class BwyLearningIslandApp {
     const sec = this.dom.detailSpecialSection;
     if (!sec) return;
     sec.textContent = '';
+    const globalClubs = global.BWY_DATA.BWY_GLOBAL_CLUBS;
+    const skyIslandLink = global.BWY_DATA.BWY_SKY_ISLAND_LINK;
 
-    if (target.isGlobalMarina && BWY_GLOBAL_CLUBS) {
+    if (target.isGlobalMarina && globalClubs) {
       sec.hidden = false;
 
       const headerRow = document.createElement('div');
@@ -865,7 +1068,7 @@ class BwyLearningIslandApp {
 
       const h3 = document.createElement('h3');
       h3.className = 'section-subtitle';
-      h3.textContent = `⛵ ${BWY_GLOBAL_CLUBS.title}（10 大區域 · 61 校）`;
+      h3.textContent = `⛵ ${globalClubs.title}（10 大區域 · 61 校）`;
 
       const openModalBtn = document.createElement('button');
       openModalBtn.type = 'button';
@@ -882,13 +1085,13 @@ class BwyLearningIslandApp {
 
       const noteP = document.createElement('p');
       noteP.className = 'special-note-text';
-      noteP.textContent = BWY_GLOBAL_CLUBS.note;
+      noteP.textContent = globalClubs.note;
       sec.appendChild(noteP);
 
       const regionStack = document.createElement('div');
       regionStack.className = 'global-region-drawer-stack';
 
-      BWY_GLOBAL_CLUBS.regions.forEach((reg) => {
+      globalClubs.regions.forEach((reg) => {
         const card = document.createElement('div');
         card.className = 'global-region-card';
 
@@ -921,7 +1124,7 @@ class BwyLearningIslandApp {
       return;
     }
 
-    if (target.isSkyIslandPortal && BWY_SKY_ISLAND_LINK) {
+    if (target.isSkyIslandPortal && skyIslandLink) {
       sec.hidden = false;
 
       const h3 = document.createElement('h3');
@@ -934,14 +1137,14 @@ class BwyLearningIslandApp {
 
       const linkMain = document.createElement('a');
       linkMain.className = 'hud-btn hud-btn-primary sky-portal-link';
-      linkMain.href = BWY_SKY_ISLAND_LINK.localEntryUrl;
+      linkMain.href = skyIslandLink.localEntryUrl;
       linkMain.target = '_blank';
       linkMain.rel = 'noopener noreferrer';
       linkMain.textContent = '🚁 傳送至《天空之城蔬食地圖》3D 浮島';
 
       const linkFullMap = document.createElement('a');
       linkFullMap.className = 'hud-btn sky-portal-link';
-      linkFullMap.href = BWY_SKY_ISLAND_LINK.fullVeggieMapUrl;
+      linkFullMap.href = skyIslandLink.fullVeggieMapUrl;
       linkFullMap.target = '_blank';
       linkFullMap.rel = 'noopener noreferrer';
       linkFullMap.textContent = '🗺️ 完整校外蔬食地圖';
@@ -956,7 +1159,7 @@ class BwyLearningIslandApp {
 
       const storeGrid = document.createElement('div');
       storeGrid.className = 'sky-store-grid';
-      BWY_SKY_ISLAND_LINK.top10Stores.forEach((st, idx) => {
+      skyIslandLink.top10Stores.forEach((st, idx) => {
         const pill = document.createElement('div');
         pill.className = 'sky-store-card';
         const nameRow = document.createElement('div');
@@ -1190,12 +1393,20 @@ class BwyLearningIslandApp {
    */
   renderGlobalClubsDialog() {
     const body = this.dom.globalClubsBody;
-    if (!body || !BWY_GLOBAL_CLUBS) return;
+    const globalClubs = global.BWY_DATA.BWY_GLOBAL_CLUBS;
+    if (!body) return;
     body.textContent = '';
+    if (!globalClubs) {
+      const loadingNote = document.createElement('p');
+      loadingNote.className = 'dialog-intro';
+      loadingNote.textContent = '正在載入全球福智青年社一覽表…';
+      body.appendChild(loadingNote);
+      return;
+    }
 
     const intro = document.createElement('p');
     intro.className = 'dialog-intro';
-    intro.textContent = `${BWY_GLOBAL_CLUBS.subtitle}（${BWY_GLOBAL_CLUBS.note}）`;
+    intro.textContent = `${globalClubs.subtitle}（${globalClubs.note}）`;
     body.appendChild(intro);
 
     // 搜尋與區域篩選控制列
@@ -1226,7 +1437,7 @@ class BwyLearningIslandApp {
     });
     tabsRow.appendChild(allTab);
 
-    BWY_GLOBAL_CLUBS.regions.forEach((reg) => {
+    globalClubs.regions.forEach((reg) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `category-chip${this.globalClubRegionFilter === reg.id ? ' is-active' : ''}`;
@@ -1254,7 +1465,7 @@ class BwyLearningIslandApp {
     quoteBox.appendChild(qHeading);
 
     const qList = document.createElement('ul');
-    BWY_GLOBAL_CLUBS.quotes.forEach((qt) => {
+    globalClubs.quotes.forEach((qt) => {
       const li = document.createElement('li');
       li.textContent = `「${qt.text}」—— ${qt.author}`;
       qList.appendChild(li);
@@ -1263,7 +1474,7 @@ class BwyLearningIslandApp {
 
     const officialLink = document.createElement('a');
     officialLink.className = 'course-album-link';
-    officialLink.href = BWY_GLOBAL_CLUBS.sourceUrl;
+    officialLink.href = globalClubs.sourceUrl;
     officialLink.target = '_blank';
     officialLink.rel = 'noopener noreferrer';
     officialLink.textContent = '🌐 開啟福智文教基金會「全球福智青年社一覽表」官方原頁';
@@ -1274,9 +1485,11 @@ class BwyLearningIslandApp {
 
   renderGlobalClubsGridOnly(container) {
     container.textContent = '';
+    const globalClubs = global.BWY_DATA.BWY_GLOBAL_CLUBS;
+    if (!globalClubs) return;
     const q = String(this.globalClubSearchQuery || '').trim().toLowerCase();
 
-    BWY_GLOBAL_CLUBS.regions.forEach((reg) => {
+    globalClubs.regions.forEach((reg) => {
       if (this.globalClubRegionFilter !== 'all' && this.globalClubRegionFilter !== reg.id) return;
 
       const matchedSchools = reg.schools.filter((sc) => {
@@ -1325,6 +1538,9 @@ class BwyLearningIslandApp {
     if (this.dom.searchInput) {
       this.dom.searchInput.addEventListener('input', (e) => {
         this.searchQuery = e.target.value;
+        if (this.searchQuery.trim() && (!global.BWY_DATA.detailLoaded || !global.BWY_DATA.albumsLoaded)) {
+          this.ensureExtendedDataLoaded().catch(() => {});
+        }
         this.renderDirectoryList();
         this.syncFilterStateTo3D();
       });
@@ -1566,9 +1782,16 @@ class BwyLearningIslandApp {
       });
     }
 
+    if (this.dom.btnHeroMessenger) {
+      this.dom.btnHeroMessenger.addEventListener('click', () => {
+        this.pushDataLayerEvent('click_contact', { zone_id: 'HERO' });
+      });
+    }
+
     if (this.dom.btnOpenGlobalClubs) {
       this.dom.btnOpenGlobalClubs.addEventListener('click', () => {
         this.selectTargetById('zone-yacht-marina', true);
+        this.ensureExtendedDataLoaded().catch(() => {});
         this.renderGlobalClubsDialog();
         this.dom.globalClubsDialog?.showModal();
       });
