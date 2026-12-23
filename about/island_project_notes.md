@@ -1,6 +1,6 @@
 # 清大福青社學習主軸探索樂園（你在福青社都學什麼？）：3D 互動微縮專案紀錄 (island_project_notes.md)
 
-最後更新時間：2026-12-23 23:23 ｜ 目前狀態：Stage 31 四項優化（NPC 完整 InstancedMesh、資料分拆與 CSV 雙棲架構、落地頁副標與 FB 私訊 CTA、數字統一與 `?v=stage31`）實作與驗證完成，已推送 `dev` 分支觸發 Workers Builds 預覽建置（尚未合併 `main` 與部署正式站）
+最後更新時間：2026-12-23 23:33 ｜ 目前狀態：Stage 31 四項優化（NPC 完整 InstancedMesh、資料分拆與 CSV 雙棲架構、落地頁副標與 FB 私訊 CTA、數字統一與 `?v=stage31`）實作、雙端驗證與 `dev` 預覽驗證（Build ID：`6ae53712`）完成，已核准合併 `dev` 至 `main` 並部署至 Cloudflare Workers 正式站（`https://bwy-island.u940105.workers.dev`）
 
 ---
 
@@ -15,8 +15,8 @@
 | **空間比喻模型** | 06 主題遊樂園（中央福青熱氣球廣場 × 主題微縮園區） |
 | **前端技術棧** | 原生 ES Modules + Three.js 0.170.0 CDN importmap |
 | **主入口檔案** | `index.html` |
-| **最新完成階段** | #31 Stage 31（NPC 完整 InstancedMesh `130→11` Mesh、桌機 Draw Calls `290→171`；`island-data.js` 拆為核心 `30.7 KB`／詳情 `57.6 KB`／相簿 CSV `22.1 KB` 89 筆＋骨架 UI；落地頁副標與 FB 私訊藍鈕 `5.41:1`；全站「八大」「53 所」統一清除並升版 `?v=stage31`；已推 `dev` 待預覽驗收） |
-| **接手下一步指引** | 待使用者檢視 `dev` 預覽環境（`https://dev-bwy-island.u940105.workers.dev`）與 Stage 31 數據核准後，再合併至 `main` 部署正式站 |
+| **最新完成階段** | #31 Stage 31（NPC 完整 InstancedMesh `130→11` Mesh、桌機 Draw Calls `290→171`；`island-data.js` 拆為核心 `30.7 KB`／詳情 `57.6 KB`／相簿 CSV `22.1 KB` 89 筆＋骨架 UI；落地頁副標與 FB 私訊藍鈕 `5.41:1`；全站「八大」「53 所」統一清除並升版 `?v=stage31`；已核准合併至 `main` 部署正式站） |
+| **接手下一步指引** | Stage 31 已完成並合併部署至正式站（`main` 觸發正式站、`dev` 觸發 Worker Previews），工作區乾淨且無未完成待辦 |
 
 ---
 
